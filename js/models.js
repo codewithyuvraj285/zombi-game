@@ -11,7 +11,7 @@ export function load(file, size, done) {
 const linear = m => { if (m.map) m.map.encoding = THREE.LinearEncoding };
 
 // army truck faces -x in the file, GMC faces +z
-export const VEH = { army: { file: 'vehicles/army.glb', len: 13.5, rot: Math.PI / 2, top: 5.9, z: -3 }, gmc: { file: 'vehicles/gmc.glb', len: 8.5, rot: 0, top: 2, z: -2.4 } };
+export const VEH = { army: { file: 'vehicles/army.glb', len: 13.5, rot: Math.PI / 2, top: 3.2, z: -3 }, gmc: { file: 'vehicles/gmc.glb', len: 8.5, rot: 0, top: 3.0, z: -2.4 } };
 export function vehicleModel(kind, parent) {
   const c = VEH[kind], g = new THREE.Group();
   parent.add(g);
@@ -19,10 +19,10 @@ export function vehicleModel(kind, parent) {
     const s = gl.scene, wrap = new THREE.Group(); wrap.add(s); wrap.rotation.y = c.rot; wrap.updateMatrixWorld(true);
     let b = new THREE.Box3().setFromObject(wrap); wrap.scale.setScalar(c.len / (b.max.z - b.min.z)); wrap.updateMatrixWorld(true);
     b = new THREE.Box3().setFromObject(wrap);
-    // Real-world scale: keep full-size vehicles around 2.25 m tall, just
-    // above a 1.75 m adult/teen character, while preserving model proportions.
+    // Preserve realistic vehicle proportions: army truck 3.2 m, GMC 3.0 m.
+    // Scale height independently after setting vehicle length.
     const h = b.max.y - b.min.y;
-    if (h > 2.35) wrap.scale.multiplyScalar(2.35 / h);
+    if (h > 0 && c.top > 0) wrap.scale.y *= c.top / h;
     wrap.updateMatrixWorld(true); b = new THREE.Box3().setFromObject(wrap);
     const m = b.getCenter(new THREE.Vector3()); wrap.position.set(-m.x, -b.min.y, -m.z);
     s.traverse(o => { if (o.isMesh) { o.castShadow = true; linear(o.material); o.material.metalness = .1; o.material.roughness = .75 } });
