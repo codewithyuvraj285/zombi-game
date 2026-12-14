@@ -50,12 +50,9 @@ export function garageTick(dt) {
   if (!gi.from) { const p = point(0); gi.from = (o.position.x - p.x) * -p.dz + (o.position.z - p.z) * p.dx; gi.from = gi.from || .001 }
   gi.t += dt; state.door.position.y = Math.min(1, gi.t / 2) * 11;
   if (gi.t > 2) {
-    // the truck only moves while the accelerator is held
-    gi.v = state.keys.gas ? Math.min(12, (gi.v || 0) + dt * 6) : Math.max(0, (gi.v || 0) - dt * (state.keys.brake ? 30 : 10));
-    if (!gi.v && !gi.s) say('Hold ▲ / W to drive out');
-    gi.s = Math.min(42, (gi.s || 0) + dt * gi.v); // own counter: track() rounds H.at
+    gi.s = Math.min(42, (gi.s || 0) + dt * Math.min(12, (gi.t - 2) * 6)); // own counter: track() rounds H.at
     H.at = gi.s;
-    const a = point(H.at); state.yaw = a.yaw; state.speed = gi.v / .45;
+    const a = point(H.at); state.yaw = a.yaw; state.speed = 20;
     const k = gi.from * Math.max(0, 1 - gi.s / 18); // parked cars merge onto the road on the way out
     o.position.set(a.x - a.dz * k, 0, a.z + a.dx * k); o.rotation.y = Math.PI + a.yaw; o.userData.yaw = a.yaw;
     if (gi.s >= 42) { state.gi = null; state.speed = state.vx = state.vz = 0; zReset(); village(); }
