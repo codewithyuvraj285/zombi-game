@@ -38,13 +38,18 @@ export async function runLoader(build) {
   // the bar eases toward the real download progress and never goes backwards
   while (!assetsReady()) {
     shown += Math.max(0, assetProgress() * 85 - shown) * .3;
-    show(shown, performance.now() - t0 > 30000 ? 'Slow internet, still loading…' : 'Loading characters & vehicles…');
+    show(shown, 'Downloading characters…');
     await wait(60);
   }
-  for (shown = Math.floor(shown); shown < 85; shown += 5) { show(shown, 'Downloading characters…'); await frame() }
-  show(88, 'Building the village…'); await frame(); await frame();
-  try { build() } finally {
-    show(100, 'Ready'); await wait(250);
-    L.style.display = 'none'; state.loading = false;
+  // Do not fake the final percentage: the menu stays hidden until every tracked GLB
+  // has either loaded and been prepared, or has failed and selected its fallback.
+  show(88, 'Preparing characters and vehicles…'); await frame(); await frame();
+  try {
+    build();
+    show(100, 'Ready');
+    await wait(350);
+  } finally {
+    L.style.display = 'none';
+    state.loading = false;
   }
 }
