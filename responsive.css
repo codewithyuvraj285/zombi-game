@@ -1,0 +1,18 @@
+/* Phone portrait / landscape overrides */
+@media(max-width:600px){
+ .home .panel{padding:23px 20px 19px;width:min(390px,100%);}
+ .logo-big{margin-bottom:12px}.logo-big .brand-mark{width:36px;height:36px}
+ h1{font-size:43px}.panel p{font-size:12px;margin-bottom:14px}
+ .stat{width:66px;padding:5px 6px}.stat small{font-size:7px;letter-spacing:1.2px}.stat strong{font-size:13px}
+ .brand{padding:6px 8px}.brand b{font-size:11px}
+ #route{font-size:9px;top:120px}
+}
+@media(orientation:landscape){
+ #overlay.home{place-items:center start;padding-left:clamp(16px,calc(var(--vw,1vw)*5),70px)}
+ .home .panel{width:355px;padding:20px 22px;max-height:calc(var(--vh,1vh)*95)}
+ .home h1{font-size:39px}.home .logo-big{margin-bottom:8px}.home .panel p{font-size:11px;margin:4px 0 10px}
+ .home .hint{margin-top:9px}
+}
+@media(prefers-reduced-motion:no-preference){.primary,.ctrl,#pause,#mute,#view{transition:all .16s ease}.brand-mark{animation:markPulse 4s ease-in-out infinite}@keyframes markPulse{50%{box-shadow:0 0 20px #e3443766}}}
+
+
