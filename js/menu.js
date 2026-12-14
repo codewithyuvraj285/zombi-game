@@ -25,6 +25,7 @@ export function showHome(){state.colorOpen=false;leaveOpen();storyHide();state.h
   <input id="cmd" class="cmd" type="text" maxlength="16" placeholder="Type here…" autocomplete="off" autocapitalize="off" spellcheck="false" enterkeyhint="go" aria-label="Command">
   ${state.colorOpen?`<div class="cpanel"><div class="chead"><span>COLOUR</span><button id="cclose" aria-label="Close colour panel">DONE</button></div>${swatches('cab')}${swatches('body')}</div>`:''}
   <div class="grps">
+  ${grp('pick','CHARACTER · VEHICLE',`<div class="opt">${btn('hero','new','New character')}${btn('hero','old','Old character')}</div><div class="opt">${btn('veh','army','Army truck')}${btn('veh','gmc','GMC pickup')}</div>`)}
   ${grp('world','WORLD',`<div class="opt">${btn('sky','day','Day')}${btn('sky','night','Night')}</div><div class="opt">${btn('road','two','Two-way traffic')}${btn('road','one','One-way')}</div><div class="opt">${btn('ctl','btn','Arrow buttons')}${btn('ctl','wheel','Steering wheel')}</div>`)}
   ${grp('gfx','GRAPHICS',`<div class="opt">${btn('gfx','auto','Auto')}${btn('gfx','low','Low')}${btn('gfx','medium','Med')}${btn('gfx','high','High')}${btn('gfx','ultra','Ultra',ultra?'':'soft')}</div><div class="opt">${btn('res','0.75','75%')}${btn('res','1','100%')}${btn('res','1.25','125%')}${btn('res','1.5','150%')}</div><div class="note">Active: <b>${state.tierName.toUpperCase()}</b> · Resolution ${Math.round((+state.CFG.res||1)*100)}%${ri?` · Rendering <b>${ri.w}×${ri.h}</b> px (${ri.pr.toFixed(2)}× pixel ratio, scale ${Math.round(state.renderScale*100)}%)`:''}${ultra?'':' · Ultra needs a desktop GPU with 8 GB+ memory'}</div>`)}
   </div></div>`;
@@ -36,7 +37,7 @@ export function showHome(){state.colorOpen=false;leaveOpen();storyHide();state.h
  const save=()=>{try{localStorage.setItem('itg_truck',JSON.stringify(state.CFG))}catch(e){}rebuild();applySky()};
  let pickT=0;
  o.oninput=e=>{const t=e.target,k=t&&t.dataset&&t.dataset.c;if(!k||!state.home||!/^#[0-9a-f]{6}$/i.test(t.value))return;state.CFG[k]=t.value.toLowerCase();clearTimeout(pickT);pickT=setTimeout(save,70)};
- o.onclick=e=>{const b=state.home&&e.target.closest&&e.target.closest('[data-k]');if(!b)return;const k=b.dataset.k;state.CFG[k]=b.dataset.v;save();if(k==='gfx')setTier(autoTier());if(k==='res')resizeView();if(k==='road')resetGame(),setHome(true);draw()};
+ o.onclick=e=>{const b=state.home&&e.target.closest&&e.target.closest('[data-k]');if(!b)return;const k=b.dataset.k;state.CFG[k]=b.dataset.v;save();if(k==='hero'||k==='veh')return location.reload();if(k==='gfx')setTier(autoTier());if(k==='res')resizeView();if(k==='road')resetGame(),setHome(true);draw()};
  draw()}
 
 export function bootHomeMenu() {

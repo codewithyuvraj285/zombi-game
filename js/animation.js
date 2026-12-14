@@ -4,25 +4,26 @@ import { state } from './state.js';
 import { canvasTex } from './utils.js';
 import { track } from './loading.js';
 
-const HERO_URL = new URL('../assets/characters/hero.glb', import.meta.url).href;
+const heroFile=()=>state.CFG.hero==='old'?'hero':'hero2';
 
 export function poseOld(move,fast,dt){state.phase+=dt*(fast?11:7)*(move?1:0);const a=move?(fast?.9:.5):0,air=state.man.position.y>.05;
  state.legs.forEach((l,i)=>{const t=state.phase+i*Math.PI;l.hip.rotation.x=air?-.5+i*.3:Math.sin(t)*a;l.knee.rotation.x=air?1:Math.max(0,Math.cos(t))*a*1.5});
  state.arms.forEach((m,i)=>{const t=state.phase+(1-i)*Math.PI;m.sh.rotation.x=air?-.6:Math.sin(t)*a*.9;m.el.rotation.x=move&&fast?-1.2:-.12});
  state.body.rotation.x=move&&fast?.18:0;state.body.position.y=move&&!air?Math.abs(Math.cos(state.phase))*(fast?.05:.025):Math.sin(performance.now()*.002)*.006}
-export function loadAvatar(){const t=track('hero',1818488);new GLTFLoader().load(HERO_URL,g=>{try{setupAvatar(g)}finally{t.finish()}},t.progress,e=>{t.finish();console.warn('Hero model load failed, using built-in character',e)})}
+export function loadAvatar(){const t=track('hero',state.CFG.hero==='old'?1818488:13e6);new GLTFLoader().load(new URL('../assets/characters/'+heroFile()+'.glb',import.meta.url).href,g=>{try{setupAvatar(g)}finally{t.finish()}},t.progress,e=>{t.finish();console.warn('Hero model load failed, using built-in character',e)})}
 // Renderpeople "Nathan" rig: bone names look like rp_nathan_animated_003_walking_upperarm_r_049
 const ALIAS={RightArm:'upperarm_r',RightForeArm:'lowerarm_r',RightHand:'hand_r',LeftArm:'upperarm_l',LeftForeArm:'lowerarm_l',LeftHand:'hand_l',
  LeftUpLeg:'upperleg_l',LeftLeg:'lowerleg_l',LeftFoot:'foot_l',LeftBall:'ball_l',RightUpLeg:'upperleg_r',RightLeg:'lowerleg_r',RightFoot:'foot_r',RightBall:'ball_r',
  Hips:'hip',Spine:'spine_01',Head:'head',HeadEnd:'head_end'};
+const UE={LeftUpLeg:'thigh_l',LeftLeg:'calf_l',RightUpLeg:'thigh_r',RightLeg:'calf_r',Hips:'pelvis',HeadEnd:'head_leaf'};
 export function setupAvatar(g){const sc=g.scene,B=state.bones,V=()=>new state.V3();
- sc.traverse(o=>{if(o.isBone)for(const k in ALIAS)if(new RegExp('walking_'+ALIAS[k]+'_\\d+$').test(o.name))B[k]=o;
+ sc.traverse(o=>{if(o.isBone)for(const k in ALIAS)if(o.name===(UE[k]||ALIAS[k])||new RegExp('walking_'+ALIAS[k]+'_\\d+$').test(o.name))B[k]=o;
   if(o.isMesh){o.frustumCulled=false;o.castShadow=true;
   for(const m of [].concat(o.material)){for(const k of ['map','emissiveMap'])if(m[k]){m[k].encoding=THREE.LinearEncoding;m[k].anisotropy=2;m[k].needsUpdate=true}
    if('metalness' in m){m.metalness=Math.min(m.metalness,.12);m.roughness=Math.max(m.roughness,.62)}m.needsUpdate=true}}});
- const src=g.animations[0],hipT=B.Hips.name+'.position';
+ const src=g.animations.find(a=>/^walk$/i.test(a.name))||g.animations[0],hipT=B.Hips.name+'.position';
  // in-place walk: keep rotations and the hip bob, drop root motion (the game moves the character itself)
- const walk=new THREE.AnimationClip('walk',src.duration,src.tracks.filter(t=>t.name.endsWith('.quaternion')||t.name===hipT));
+ const walk=new THREE.AnimationClip('walk',src.duration,src.tracks.filter(t=>t.name.endsWith('.quaternion')||(state.CFG.hero==='old'&&t.name===hipT)));
  state.mixer=new THREE.AnimationMixer(sc);const act=state.mixer.clipAction(walk);act.play();
  const at=t=>{state.mixer.setTime(t);sc.updateMatrixWorld(true)},w=n=>B[n].getWorldPosition(V());
  // normalise height to 1.75, face +z, feet on the ground

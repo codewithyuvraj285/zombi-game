@@ -36,18 +36,19 @@ export function openStream(all){const f=focus(),A=aheadPoint(),ci=Math.floor(f.x
 export function snapSun(p){const sh=state.sun.shadow,cam=sh.camera,size=sh.mapSize.x||1024,tx=(cam.right-cam.left)/size,ty=(cam.top-cam.bottom)/size,d=state.sunOff.clone().normalize();
  const r=new THREE.Vector3(0,1,0).cross(d).normalize(),u=new THREE.Vector3().crossVectors(d,r).normalize(),a=p.x*r.x+p.z*r.z,b=p.x*u.x+p.z*u.z+0*p.y,sa=Math.round(a/tx)*tx-a,sb=Math.round(b/ty)*ty-b;
  return{x:p.x+r.x*sa+u.x*sb,y:r.y*sa+u.y*sb,z:p.z+r.z*sa+u.z*sb}}
+export function parkAlt(c){state.alt.visible=true;state.alt.position.set(c.x+c.dz*7,0,c.z-c.dx*7);state.alt.userData.yaw=c.yaw;state.alt.rotation.y=Math.PI+c.yaw}
 export function buildOpenWorld(){state.openOn=true;state.yaw=0;state.okm=0;state.okey='';state.speed=0;state.intro=2;state.foot=false;state.man.visible=false;state.BEND.value=0;
- const keep=[...state.zMeshes,state.car,state.player,state.man,state.sky,state.hills,state.cab,state.ground,state.world,state.hwy,state.sun.target,state.lootCrate,state.fxRoot];
+ const keep=[...state.zMeshes,state.car,state.alt,state.player,state.man,state.sky,state.hills,state.cab,state.ground,state.world,state.hwy,state.sun.target,state.lootCrate,state.fxRoot];
  for(const o of state.scene.children)if(!keep.includes(o)&&!o.isLight&&!o.isPoints){if(!('ow' in o.userData))o.userData.ow=o.visible;o.visible=false}
- H.at=0;const a=point(0),b=point(22);state.yaw=a.yaw;state.player.position.set(a.x,0,a.z);state.player.rotation.set(0,Math.PI+a.yaw,0);state.ride=state.player;state.vx=state.vz=0;state.player.userData.yaw=a.yaw;state.car.userData.yaw=b.yaw;state.car.position.set(b.x-b.dz*5,0,b.z+b.dx*5);state.car.rotation.y=Math.PI+b.yaw;state.car.visible=true;state.world.visible=state.hwy.visible=state.ground.visible=true;state.world.position.set(0,0,0);
+ H.at=0;const a=point(0),b=point(22);state.yaw=a.yaw;state.player.position.set(a.x,0,a.z);state.player.rotation.set(0,Math.PI+a.yaw,0);state.ride=state.player;state.vx=state.vz=0;state.player.userData.yaw=a.yaw;state.car.userData.yaw=b.yaw;state.car.position.set(b.x-b.dz*5,0,b.z+b.dx*5);state.car.rotation.y=Math.PI+b.yaw;state.car.visible=true;parkAlt(a);state.world.visible=state.hwy.visible=state.ground.visible=true;state.world.position.set(0,0,0);
  document.body.classList.add('open');$('health').textContent='∞';$('distance').textContent='0.00';ui();openStream(true);zReset();say('Watch out for zombies!')}
-export function leaveOpen(){if(!state.openOn)return;state.openOn=false;zHide();state.car.visible=false;state.ride=state.player;
+export function leaveOpen(){if(!state.openOn)return;state.openOn=false;zHide();state.car.visible=state.alt.visible=false;state.ride=state.player;
  for(const o of state.scene.children)if('ow' in o.userData){o.visible=o.userData.ow;delete o.userData.ow}
  state.hwy.visible=false;hideMarks();state.ground.position.set(0,-.18,0);state.grassTex.offset.set(0,0);state.hills.position.set(0,0,0);state.cab.rotation.y=0;state.cab.position.set(0,0,0);
  state.sun.position.copy(state.sunOff);state.sun.target.position.set(0,0,0);state.player.position.set(0,0,5);state.player.rotation.set(0,Math.PI,0);
  state.stream.key='';state.stream.at=-1e9;document.body.classList.remove('open')}
 export function updateOpen(dt){if(garageTick(dt))return;if(state.foot){state.speed=0;return}
- if(state.ride===state.car)return driveCar(dt);
+ if(state.ride!==state.player)return driveCar(dt);
  pedals(dt);let sp=state.speed;
  if(state.keys.brake)sp=sp>2?Math.max(0,sp-55*state.brk*dt):Math.max(-20,sp-12*state.brk*dt);
  else if(state.keys.gas)sp+=24*state.gas*Math.max(0,1-sp/75)*dt;
@@ -62,7 +63,7 @@ export function updateOpen(dt){if(garageTick(dt))return;if(state.foot){state.spe
  $('speed').textContent=Math.round(Math.abs(state.speed));$('distance').textContent=state.okm.toFixed(2)}
 export function openFx(dt){const p=focus(),step=state.ride!==state.player?0:state.running&&!state.paused?state.speed*.45*dt:0;
  for(const w of state.player.children)if(w.userData.wheel)w.rotation.x+=step/.82;
- if(state.gi)state.garage.visible=true;track(state.player.position);updateMarks(p);openStream();if(!state.gi&&state.running&&!state.paused&&!state.gameOver)zUpdate(dt);state.ground.position.set(p.x,-.18,p.z);state.grassTex.offset.set((p.x/12.5)%1,(-p.z/12.5)%1);
+ if(state.gi)state.garage.visible=true;track(state.gi?state.player.position:focus());updateMarks(p);openStream();if(!state.gi&&state.running&&!state.paused&&!state.gameOver)zUpdate(dt);state.ground.position.set(p.x,-.18,p.z);state.grassTex.offset.set((p.x/12.5)%1,(-p.z/12.5)%1);
  state.hills.position.set(p.x,0,p.z);const sp=snapSun(p);state.sun.position.copy(state.sunOff).add(new THREE.Vector3(sp.x,sp.y,sp.z));state.sun.target.position.set(sp.x,sp.y,sp.z)}
 export function enterOpen(){buildOpenWorld();combatReset();lootSync();hudVitals();$('help').textContent='WASD MOVE · SHIFT RUN · E PICK UP / ENTER VEHICLE · CLICK / F FIRE · R RELOAD · Q KNIFE · 1-4 / WHEEL SWITCH WEAPON · DRAG TO AIM'}
 

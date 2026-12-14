@@ -6,9 +6,10 @@ import * as SU from 'three/addons/utils/SkeletonUtils.js';
 import { state } from './state.js';
 import { track } from './loading.js';
 import { loadManifest, loadModel, prepareCharacter } from './characters.js';
+import { rig, BIPED } from './models.js';
 import { contactShadow } from './weather.js';
 
-const ZOMBIE_URL = new URL('../assets/characters/zombie.glb', import.meta.url).href;
+const ZOMBIE_URL = new URL('../assets/characters/zombie2.glb', import.meta.url).href;
 const SIZE = 1; // about 3.1 units tall in its crouch; the player stands 3.28
 const BONES = ['Spine', 'Head', 'LeftArm', 'RightArm', 'LeftUpLeg', 'RightUpLeg', 'LeftLeg', 'RightLeg'];
 const axis = new THREE.Vector3(), pq = new THREE.Quaternion(), dq = new THREE.Quaternion();
@@ -16,27 +17,10 @@ const axis = new THREE.Vector3(), pq = new THREE.Quaternion(), dq = new THREE.Qu
 // Source = one GLB prepared for cloning. The built-in zombie keeps its original bone-layered animation;
 // extra zombies from public/characters/manifest.json can bring their own walk / run / attack / death clips.
 function builtinSource(g) {
-  const src = g.scene, clip = g.animations[0];
-  let mat;
-  src.traverse(o => {
-    if (!o.isMesh) return;
-    o.castShadow = true;
-    mat = o.material;
-  });
-  if (mat.map) mat.map.encoding = THREE.LinearEncoding; // same as hero and dog
-  mat.color.setHex(0xb4b4ac); mat.metalness = 0; mat.roughness = .8; mat.needsUpdate = true;
+  const src = rig(g, 3.2, BIPED, .3);
+  let mat; src.traverse(o => { if (o.isMesh) mat = o.material });
   const senior = mat.clone(); senior.color.setHex(0xff7a6a);
-
-  // the crouch lifts the feet off y=0, so measure how far and push the model back down
-  const toeY = sc => {
-    sc.updateMatrixWorld(true);
-    let y = 1e9;
-    sc.traverse(o => { if (o.isBone && /(Left|Right)ToeBase/.test(o.name)) y = Math.min(y, o.getWorldPosition(axis).y) });
-    return y;
-  };
-  const bindY = toeY(src), probe = SU.clone(src), pm = new THREE.AnimationMixer(probe);
-  pm.clipAction(clip).play(); pm.update(0);
-  return { src, clip, mat, senior, drop: bindY - toeY(probe), scale: 1, clips: null, weight: 2 };
+  return { src, clip: null, mat, senior, drop: 0, scale: 1, clips: null, weight: 2 };
 }
 function variantSource(g, cfg) {
   const c = prepareCharacter(g, cfg);
@@ -71,7 +55,7 @@ function buildSlots(sources) {
 }
 
 export function loadZombie() {
-  const t = track('zombie', 2073012);
+  const t = track('zombie', 595196);
   const primary = new Promise(res => new GLTFLoader().load(ZOMBIE_URL, res, t.progress, e => { console.warn('Zombie model load failed, using built-in zombies', e); res(null) }));
   const extras = loadManifest().then(list => Promise.all(list.filter(c => !c.role || c.role === 'zombie').map(c =>
     loadModel(c.file).then(g => variantSource(g, c)).catch(e => { console.warn('Character ' + c.id + ' failed to load', e); return null }))));

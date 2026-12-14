@@ -1,3 +1,4 @@
+import { vehicleModel } from './models.js';
 import { pedals, tilt, levelOut, boardIn, boardOut } from './drive.js';
 import * as THREE from 'three';
 import { state } from './state.js';
@@ -123,34 +124,28 @@ export function createTruck(isPlayer=false,color=0xd91f26){
 }
 export function freeTree(root){const shared=new Set();createTruck.wheel.traverse(o=>{if(o.geometry){shared.add(o.geometry);shared.add(o.material)}});
  root.traverse(o=>{if(o.geometry&&!shared.has(o.geometry))o.geometry.dispose();const m=o.material;if(m&&!shared.has(m)&&m!==state.kitMat){if(m.map)m.map.dispose();m.dispose()}})}
-export function rebuild(){const n=createTruck(true);let sm=null;n.traverse(o=>{if(o.material&&o.material.userData.board)sm=o.material});
- if(!sm){const t=canvasTex(1024,512,g=>{g.fillStyle=state.CFG.body;g.fillRect(0,0,1024,512)});sm=new THREE.MeshBasicMaterial({map:t})}
- for(const c of state.player.children)if(c!==state.head&&c!==state.head.target)freeTree(c);if(state.boardMat){state.boardMat.map.dispose();state.boardMat.dispose()}state.boardMat=sm;state.player.clear();[...n.children].forEach(c=>state.player.add(c));
- const t=true;
- for(const x of [-1.45,1.45]){if(state.CFG.sky==='night')box(.62,.24,.04,x*1.09,1.38,6.35,glow(0xfff2c9,4),state.player);box(.6,.35,.1,x,1.9,-7.46,glow(0xff2040,3),state.player)}
- const boards=[[2.32,-2.7,Math.PI/2,9],[-2.32,-2.7,-Math.PI/2,9]];
- for(const [x,z,ry,w] of boards){const m=new THREE.Mesh(new THREE.PlaneGeometry(t?6:w,t?1.5:2.4),sm);m.position.set(t?x*.93:x,t?3.9:3.6,z);m.rotation.y=ry;state.player.add(m)}
- state.player.add(state.head,state.head.target)}
+export function rebuild(){const p=state.player;if(p.userData.model)return;p.clear();p.userData.model=vehicleModel(state.CFG.veh,p);p.add(state.head,state.head.target)}
 export function seatSwap(){
  if(state.board)return;
  if(state.foot){const v=nearRide();if(!v)return;
-  boardIn(v,()=>{state.ride=v;state.yaw=v.userData.yaw||0;state.foot=false;state.man.visible=false;say(v===state.car?'DRIVE THE PICKUP!':state.gi?'SHUTTER OPENING…':'GO!');stop();hudAmmo();if(state.gi&&v===state.player)state.gi.t=Math.max(state.gi.t,.05)})}
+  boardIn(v,()=>{state.ride=v;state.yaw=v.userData.yaw||0;state.foot=false;state.man.visible=false;say(v!==state.player?'DRIVE!':state.gi?'SHUTTER OPENING…':'GO!');stop();hudAmmo();if(state.gi&&v===state.player)state.gi.t=Math.max(state.gi.t,.05)})}
  else{if(Math.abs(state.speed)>3)return;state.ride.userData.yaw=state.yaw;
   if(!boardOut(state.ride)){say('DOOR BLOCKED');return}
   levelOut(state.ride);state.foot=true;stop()}}
 function stop(){state.speed=state.vx=state.vz=state.steer=state.orbit=state.gas=state.brk=0;release();ui()}
-export function driveCar(dt){const f=()=>[-Math.sin(state.yaw),-Math.cos(state.yaw)];let [fx,fz]=f(),vf=state.vx*fx+state.vz*fz,vl=state.vx*-fz+state.vz*fx;
+export function driveCar(dt){const car=state.ride,f=()=>[-Math.sin(state.yaw),-Math.cos(state.yaw)];let [fx,fz]=f(),vf=state.vx*fx+state.vz*fz,vl=state.vx*-fz+state.vz*fx;
  pedals(dt);
- const rough=gap(state.car.position.x,state.car.position.z)>10;
- if(state.keys.brake)vf=vf>.5?Math.max(0,vf-28*state.brk*dt):Math.max(-9,vf-8*state.brk*dt);else if(state.keys.gas)vf+=15*state.gas*Math.max(0,1-vf/(rough?20:33))*dt;else vf-=Math.sign(vf)*Math.min(Math.abs(vf),1.6*dt);
+ if(state.story?.stage==='kill'){if(state.keys.gas||state.keys.brake)say('Kill all zombies first · they are blocking the road');vf=vl=0}
+ const rough=gap(car.position.x,car.position.z)>10;
+ if(state.story?.stage!=='kill')if(state.keys.brake)vf=vf>.5?Math.max(0,vf-28*state.brk*dt):Math.max(-9,vf-8*state.brk*dt);else if(state.keys.gas)vf+=15*state.gas*Math.max(0,1-vf/(rough?20:33))*dt;else vf-=Math.sign(vf)*Math.min(Math.abs(vf),1.6*dt);
  vf*=Math.exp(-(rough?.35:.08)*dt);vl*=Math.exp(-(rough?3.5:state.keys.brake&&vf>12?2.5:8)*dt);
  state.steer=THREE.MathUtils.damp(state.steer,(state.keys.right?1:0)-(state.keys.left?1:0)||state.turn,7,dt);
  const old=state.yaw;state.yaw-=vf*Math.tan(state.steer*.55/(1+Math.abs(vf)/14))/4.7*dt;
  state.vx=fx*vf-fz*vl;state.vz=fz*vf+fx*vl;[fx,fz]=f();
- const nx=state.car.position.x+state.vx*dt,nz=state.car.position.z+state.vz*dt;
- if([3,0,-3].some(d=>blocked(nx+fx*d,nz+fz*d,1.4,state.car))){const hit=Math.hypot(state.vx,state.vz);if(hit>12)hurt(Math.round((hit-12)*2));state.yaw=old;state.vx*=-.2;state.vz*=-.2;vf*=-.2}
- else{state.car.position.x=nx;state.car.position.z=nz;state.okm+=Math.abs(vf)*dt/1000}
- state.car.rotation.y=Math.PI+state.yaw;tilt(state.car,vf,dt);for(const h of state.car.userData.front)h.rotation.y=-state.steer*.45;for(const w of state.car.userData.wheels)w.rotation.x+=vf*dt/.7;
+ const nx=car.position.x+state.vx*dt,nz=car.position.z+state.vz*dt;
+ if([3,0,-3].some(d=>blocked(nx+fx*d,nz+fz*d,1.4,car))){const hit=Math.hypot(state.vx,state.vz);if(hit>12)hurt(Math.round((hit-12)*2));state.yaw=old;state.vx*=-.2;state.vz*=-.2;vf*=-.2}
+ else{car.position.x=nx;car.position.z=nz;state.okm+=Math.abs(vf)*dt/1000}
+ car.rotation.y=Math.PI+state.yaw;tilt(car,vf,dt);for(const h of car.userData.front)h.rotation.y=-state.steer*.45;for(const w of car.userData.wheels)w.rotation.x+=vf*dt/.7;
  state.speed=vf*3.6;$('speed').textContent=Math.round(Math.abs(state.speed));$('distance').textContent=state.okm.toFixed(2)}
 export function openSeat(){seatSwap();hudAmmo();state.firing=false}
 
@@ -165,7 +160,7 @@ state.carrierBag=state.carriers.flatMap(c=>Array(c.w).fill(c));
 }
 
 export function bootPlayerTruck() {
-state.player=createTruck(true);
+state.player=new THREE.Group();
 state.player.position.set(0,0,5);
 state.player.rotation.y=Math.PI;
 state.scene.add(state.player);
@@ -203,4 +198,5 @@ state.lootCrate=new THREE.Group();
 state.car.scale.setScalar(1.35);
 state.car.visible=false;
 state.scene.add(state.car);
+state.alt=new THREE.Group();vehicleModel(state.CFG.veh==='army'?'gmc':'army',state.alt);state.alt.userData={wheels:[],front:[]};state.alt.visible=false;state.scene.add(state.alt);
 }

@@ -114,7 +114,7 @@ export function bootHighway() {
   H.pts = curve.getSpacedPoints(Math.round(H.len / H.step));
   H.step = H.len / (H.pts.length - 1);
   for (const p of H.pts) { const k = key(Math.floor(p.x / CELL), Math.floor(p.z / CELL)); if (!grid.has(k)) grid.set(k, []); grid.get(k).push(p) }
-  state.marks.push(board(.045, 'PONSARA'), board(.79, 'KHERWA'), board(.97, 'DEPOT · DESTINATION 100 m'));
+  state.marks.push(board(.045, 'PONSARA'), board(.79, 'KHERWA'), board(.97, 'RAMPUR 100 m'));
   roadside();
 
   const road = canvasTex(512, 512, g => {
@@ -152,7 +152,7 @@ export function drawMap(g, W, Hh, next) {
   g.clearRect(0, 0, W, Hh);
   line(0, H.len, '#6f7bff', 7); if (H.at > 12) line(0, H.at, '#ffd23f', 7);
   g.font = 'bold 17px Arial'; g.textBaseline = 'middle';
-  [...STOPS, { name: 'DEPOT', f: DEST }].forEach((v, i) => {
+  [...STOPS, { name: 'RAMPUR', f: DEST }].forEach((v, i) => {
     const p = point(v.f * H.len), x = X(p.x), y = Y(p.z), end = i === STOPS.length;
     g.fillStyle = end ? '#ff3b4f' : i < next ? '#2fd27a' : '#fff'; g.beginPath(); g.arc(x, y, end ? 9 : 7, 0, 7); g.fill();
     g.textAlign = x > W / 2 ? 'right' : 'left'; g.fillText(v.name, x + (x > W / 2 ? -13 : 13), y);

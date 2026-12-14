@@ -9,7 +9,7 @@ export function blocked(x,z,pad,self){if(openHit(x,z,pad))return true;
  for(const [v,[ds,r]] of state.HULL)if(v!==self){const a=v.userData.yaw||0;for(const d of ds)if(Math.hypot(x-v.position.x+Math.sin(a)*d,z-v.position.z+Math.cos(a)*d)<r+pad)return true}
  return false}
 export const focus=()=>state.foot?state.man.position:state.ride.position;
-export const nearRide=()=>{const d=v=>Math.hypot(state.man.position.x-v.position.x,state.man.position.z-v.position.z);return d(state.car)<5.5?state.car:d(state.player)<9?state.player:null};
+export const nearRide=()=>{let best=null,bd=1e9;for(const [v,[,r]] of state.HULL){if(!v.visible&&v!==state.player)continue;const d=Math.hypot(state.man.position.x-v.position.x,state.man.position.z-v.position.z)-r*3.5;if(d<bd){bd=d;best=v}}return bd<1.5?best:null};
 
 export function bootHouseColliders() {
 state.HW=[[-2.5,-2.2,-3.2,3.2],[-2.5,2.5,-3.2,-2.9],[-2.5,2.5,2.9,3.2],[2.2,2.5,-3.2,-1],[2.2,2.5,1,3.2]];
@@ -20,5 +20,6 @@ state.SOLID={neem:.8,mango:.8,banyan:2,palm:.6,pine:.6,rock:1.1,temple:3,pond:7,
 }
 
 export function bootVehicleHulls() {
-state.HULL=new Map([[state.player,[[5,0,-5],2.3]],[state.car,[[2.2,-2.2],1.7]]]);
+const A=[[4,0,-4],2],G=[[2.6,-2.6],1.8],a=state.CFG.veh==='army';
+state.HULL=new Map([[state.player,a?A:G],[state.car,[[2.2,-2.2],1.7]],[state.alt,a?G:A]]);
 }
