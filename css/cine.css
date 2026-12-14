@@ -1,0 +1,29 @@
+/* Zombie Village: logo, hidden colour panel and cinematic grade. Loaded last on purpose. */
+:root{--toxic:#6dff3a}
+/* logo replaces the old "Z" tile everywhere */
+.brand-mark{background:#000 url(../assets/icons/logo-128.png) center/cover no-repeat!important;color:transparent!important;font-size:0!important;border:1px solid #6dff3a66!important;box-shadow:0 0 14px #4dff2a55!important;border-radius:8px!important;overflow:hidden}
+.ld-box .brand-mark{width:110px!important;height:110px!important;border-radius:22px!important;box-shadow:0 0 38px #4dff2a66!important}
+.hero-logo{display:block;width:112px;height:112px;margin:0 auto 6px;border-radius:24px;background:#000 url(../assets/icons/logo-256.png) center/cover no-repeat;box-shadow:0 0 34px #4dff2a55,0 0 0 1px #6dff3a55;animation:logoGlow 3.6s ease-in-out infinite}
+@keyframes logoGlow{50%{box-shadow:0 0 52px #6dff3a99,0 0 0 1px #6dff3a99}}
+.home .panel{text-align:center}
+.home h1{text-shadow:0 0 18px #4dff2a44}
+/* single hidden-command input */
+.cmd{display:block;box-sizing:border-box;width:100%;margin:10px 0 0;padding:9px 12px;border-radius:9px;border:1px solid #ffffff22;background:#00000066;color:#e9ffe0;font:600 13px/1.2 "Bahnschrift",Arial,sans-serif;letter-spacing:1px;text-align:center;outline:none}
+.cmd::placeholder{color:#ffffff40;letter-spacing:1px}
+.cmd:focus{border-color:#6dff3a99;box-shadow:0 0 0 2px #6dff3a22}
+/* colour panel (opens only after typing the command) */
+.cpanel{margin-top:10px;padding:10px;border:1px solid #6dff3a55;border-radius:12px;background:#07140acc;text-align:left;animation:cpIn .22s ease-out}
+@keyframes cpIn{from{opacity:0;transform:translateY(-6px)}}
+.chead{display:flex;justify-content:space-between;align-items:center;margin-bottom:8px;font-size:10px;font-weight:800;letter-spacing:3px;color:#9bdc80}
+#overlay .chead button{height:24px;padding:0 10px;font-size:10px;font-weight:800;letter-spacing:1px;border-radius:7px;border:1px solid #6dff3a88;background:#6dff3a22;color:#d8ffc8;box-shadow:none}
+.crow{display:flex;align-items:center;gap:8px;margin:6px 0}
+.crow label{width:44px;font-size:9px;letter-spacing:1px;text-transform:uppercase;color:#a9b8a0}
+.sws{display:flex;flex-wrap:wrap;gap:6px;align-items:center;flex:1}
+#overlay .sw{width:22px;height:22px;min-width:22px;padding:0;border-radius:50%;border:2px solid #ffffff44;background:var(--c)!important;box-shadow:none;transform:none}
+#overlay .sw.on{border-color:#fff;box-shadow:0 0 0 2px #6dff3a}
+.cpick{width:26px;height:26px;padding:0;border:2px dashed #ffffff66;border-radius:50%;background:none;cursor:pointer}
+/* letterbox bars on the home screen (no canvas filter: it would blur the 3D picture) */
+body.home #game:before,body.home #game:after{content:"";position:fixed;left:0;right:0;height:7vh;background:#000;z-index:3;pointer-events:none}
+body.home #game:before{top:0}body.home #game:after{bottom:0}
+#loader{background:radial-gradient(ellipse at 50% 42%,#10200c 0%,#050805 70%,#000 100%)!important}
+#ldBar{background:linear-gradient(90deg,#2f9a1a,#6dff3a)!important}

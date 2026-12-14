@@ -1,0 +1,53 @@
+/* Zombie Village: transparent dashboard + logo without a black box + generated icons.
+   Loaded last on purpose. Panels lose their fill, border, shadow and blur;
+   only the "tools" (bars, speed arc, health ring, radar, compass needle, icons) keep their colours. */
+:root{--glass:transparent;--glass2:transparent;--gb:transparent}
+
+/* ---------- logo: transparent PNG, no black tile ---------- */
+.brand-mark,.ld-box .brand-mark{background:url(../assets/icons/logo-128.png) center/contain no-repeat!important;border:0!important;box-shadow:none!important;border-radius:0!important;overflow:visible!important;color:transparent!important;font-size:0!important}
+.hero-logo{background:url(../assets/icons/logo-256.png) center/contain no-repeat!important;border-radius:0!important;box-shadow:none!important;animation:none!important;filter:drop-shadow(0 0 14px #4dff2a77)}
+.brand-mark{filter:drop-shadow(0 0 6px #4dff2a66)}
+@media(prefers-reduced-motion:no-preference){.brand-mark{animation:none!important}}
+
+/* ---------- dashboard panels: fully transparent ---------- */
+#vit,#ammoBox,.slot,#tally div,#compass,#task,.stat,#navmap,#map,#feed .fd,.fd,.brand,#vitals,#arsenal,#dial>div,
+#dock button,#pause,#mute,#view,#hudBtn,#torchBtn,#invBtn,
+.ctrl,#walk button,#fireBtn,#meleeBtn,#reloadBtn,#act,#act.loot,.bslot{
+  background:transparent!important;background-image:none!important;
+  border-color:transparent!important;box-shadow:none!important;
+  backdrop-filter:none!important;-webkit-backdrop-filter:none!important}
+#vit:before{background:transparent!important;border-color:transparent!important}
+/* keep text readable on top of the 3D scene */
+#vit,#ammoBox,.slot,#tally,#compass,#task,.stat,#feed,.brand,#vitals,#dial,#route,#dock,#help,#act,.ctrl,#walk button,#hud2{
+  text-shadow:0 0 3px #000,0 1px 3px #000,0 0 8px #000d}
+/* icons / svg get a soft shadow instead of a panel */
+#dock button svg,.ctrl img,#walk button svg,#fireBtn svg,#meleeBtn svg,#reloadBtn svg,.slot svg,.ic,#act img,.ctrl svg{filter:drop-shadow(0 1px 2px #000) drop-shadow(0 0 4px #000a)}
+/* tools keep their colours: bar tracks become a light see-through trough */
+.bar{background:#ffffff14!important;border-color:#ffffff30!important}
+#vitals i{background:#ffffff14!important;border-color:#ffffff30!important;box-shadow:none!important}
+#route i{background:linear-gradient(90deg,var(--acc,#d39a52) calc(var(--p,0)*100%),#ffffff2a 0)!important;box-shadow:0 0 0 1px #ffffff33!important}
+#dial{box-shadow:none!important}
+#dial>div{color:#fff}
+.slot.on{border-color:var(--acc,#e0a84b)!important}
+#vit.hp-low{border-color:transparent!important;animation:none!important}
+/* active pressed state on touch controls still shows a colour */
+.ctrl:active,.ctrl.active,#walk button:active,#walk #run.on,#walk #crawl.on{background:#d39a5259!important;border-radius:50%!important}
+#dock button.on,#dock #torchBtn.on{color:var(--acc,#d39a52)}
+/* the enter / exit prompt: icon + text, no pill */
+#act{display:none;align-items:center;gap:10px;padding:6px 10px!important;font-size:22px!important;letter-spacing:3px!important;color:#fff!important}
+body.foot.nearveh #act,#act[style*="block"]{display:inline-flex!important}
+#act .ico{width:64px;height:40px;object-fit:contain}
+#act span{display:inline-block}
+#act.loot{color:#9dff9d!important}
+
+/* ---------- generated icon images ---------- */
+.ico{display:inline-block;width:1.15em;height:1.15em;vertical-align:-.2em;object-fit:contain;pointer-events:none;user-select:none}
+.ctrl .ico{width:34px;height:34px;vertical-align:middle}
+#horn .ico{width:40px;height:40px}
+.ico.big{width:1.5em;height:1.5em}
+#message .ico.big{width:clamp(56px,10vw,96px);height:clamp(56px,10vw,96px)}
+h1 .ico{width:.9em;height:.9em;vertical-align:-.1em}
+.panel p .ico{width:1.2em;height:1.2em}
+#invClose .ico{width:18px;height:18px}
+#pause .ico{width:16px;height:16px}
+#turn .ico,#task .ico,#turn b .ico{width:1.1em;height:1.1em}
