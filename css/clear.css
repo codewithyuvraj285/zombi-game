@@ -51,3 +51,39 @@ h1 .ico{width:.9em;height:.9em;vertical-align:-.1em}
 #invClose .ico{width:18px;height:18px}
 #pause .ico{width:16px;height:16px}
 #turn .ico,#task .ico,#turn b .ico{width:1.1em;height:1.1em}
+
+/* ---------- PUBG style inventory: item list, character in the middle, weapon slots on the right.
+   Every panel is see-through; only a light dim keeps the text readable over the 3D scene. ---------- */
+#inv{background:rgba(0,0,0,.34)!important;backdrop-filter:none!important;-webkit-backdrop-filter:none!important}
+#inv .pn{background:transparent!important;border:0!important;box-shadow:none!important;backdrop-filter:none!important;-webkit-backdrop-filter:none!important;border-radius:0!important}
+#inv .inv-top b{text-shadow:0 1px 4px #000}
+#invClose{background:transparent!important;border-color:#ffffff40!important}
+.inv-grid{grid-template-columns:minmax(130px,.7fr) minmax(190px,1fr) minmax(170px,1fr) minmax(200px,1.1fr)!important;gap:14px!important}
+#inv .pn h3{border-bottom:1px solid #ffffff26;color:#f1ede3;font-size:11px;text-shadow:0 1px 3px #000}
+.irows{display:flex;flex-direction:column;gap:3px}
+.irow{display:grid;grid-template-columns:54px 1fr auto;align-items:center;gap:8px;height:42px;padding:0 10px 0 4px;border:0;border-left:3px solid transparent;background:rgba(255,255,255,.07);color:#f1ede3;font-weight:700;font-size:12px;font-family:inherit;letter-spacing:1px;text-align:left}
+.irow svg{width:54px;height:24px;fill:currentColor}
+.irow span{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.irow b{color:#e0a84b;font-size:13px}
+.irow.sel{background:rgba(255,255,255,.2);border-left-color:#e0a84b}
+.irow.eqd{box-shadow:inset 0 0 0 1px #e0a84b66}
+.bodywrap{height:100%}
+.man{height:min(calc(var(--vh,1vh)*62),360px)!important}
+.man path,.man circle,.man rect{fill:#9ba1a5!important;opacity:.55}
+.man g{opacity:1!important}
+.eq{background:transparent!important;border:1px solid #ffffff3a!important;min-height:38px}
+.eq.on{border-color:#e0a84b99!important}
+.eq small,.eq span{text-shadow:0 1px 3px #000}
+.wslots{display:flex;flex-direction:column;gap:6px}
+.wslot{position:relative;display:block;height:56px;padding:0;border:0;border-bottom:1px solid #ffffff30;background:transparent;color:#f1ede3;text-align:left}
+.wslot u{position:absolute;left:0;top:6px;width:20px;height:20px;line-height:18px;text-align:center;border:1px solid #ffffffa0;font:800 11px Arial;text-decoration:none}
+.wslot strong{position:absolute;left:28px;top:5px;font:900 16px Impact,"Arial Narrow",sans-serif;letter-spacing:1px}
+.wslot em{position:absolute;right:4px;top:4px;font:900 18px Impact,"Arial Narrow",sans-serif;font-style:normal}
+.wslot em small{margin-left:4px;font-size:11px;color:#b8b3a6}
+.wslot svg{position:absolute;right:10px;bottom:3px;height:26px;width:90px;fill:currentColor;opacity:.9}
+.wslot.off{opacity:.35}
+.wslot.on{border-bottom-color:#e0a84b}.wslot.on strong{color:#ffd79a}
+#inv .detail{background:transparent!important;margin-top:12px}
+#inv .mstats div{background:transparent!important;border-color:#ffffff30!important}
+#inv .mrow i{background:#ffffff1a!important}
+@media(max-height:460px){.irow{height:34px}.wslot{height:46px}.man{height:min(calc(var(--vh,1vh)*58),230px)!important}}
