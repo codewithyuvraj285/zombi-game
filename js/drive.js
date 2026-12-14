@@ -8,14 +8,13 @@ export function pedals(dt){state.gas=ramp(state.gas||0,state.keys.gas,dt,4,9);st
 
 // nose lifts on acceleration, dips on braking, body leans out of corners (v = speed in units/s)
 export function tilt(veh,v,dt){const u=veh.userData,k=1-Math.exp(-6*dt),acc=(v-(u.lastV||0))/Math.max(dt,.001),c=(n,m)=>Math.max(-m,Math.min(m,n));u.lastV=v;
- veh.rotation.order='YXZ';veh.rotation.x+=(c(-acc*.0016,.035)-veh.rotation.x)*k;veh.rotation.z+=(c(-state.steer*v*.0022,.045)-veh.rotation.z)*k;
- const small=veh===state.car;veh.position.y=Math.abs(Math.sin(veh.rotation.x))*(small?2:5.5)+Math.abs(Math.sin(veh.rotation.z))*(small?1:1.7)}
-export function levelOut(veh){veh.rotation.x=veh.rotation.z=veh.position.y=0;veh.userData.lastV=0}
+ veh.rotation.order='YXZ';veh.rotation.x+=(c(-acc*.0016,.035)-veh.rotation.x)*k;veh.rotation.z+=(c(-state.steer*v*.0022,.045)-veh.rotation.z)*k}
+export function levelOut(veh){veh.rotation.x=veh.rotation.z=0;veh.userData.lastV=0}
 
 // point beside a vehicle: side +1 right / -1 left, "out" units from its centre line
 function beside(v,side,out){const y=v.userData.yaw||0,fwd=v===state.player&&state.CFG.veh==='army'?3.5:0;
  return{x:v.position.x-Math.sin(y)*fwd+Math.cos(y)*side*out,z:v.position.z-Math.cos(y)*fwd-Math.sin(y)*side*out}}
-const width=v=>v===state.car?2.2:(state.CFG.veh==='army')===(v===state.alt)?3.4:4.5;
+const width=v=>v===state.car||(state.CFG.veh==='army')===(v===state.alt)?3.4:4.5;
 
 export function boardIn(v,done){const y=v.userData.yaw||0,m=state.man.position,
  side=(m.x-v.position.x)*Math.cos(y)-(m.z-v.position.z)*Math.sin(y)<0?-1:1;
