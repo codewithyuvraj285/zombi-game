@@ -2,9 +2,26 @@ import { state } from './state.js';
 
 export function houseHit(it,x,z,pad){const dx=x-it.x,dz=z-it.z,s=it.sc;if(dx*dx+dz*dz>(6.5*s+pad)**2)return false;const c=Math.cos(it.ry),n=Math.sin(it.ry),lx=(dx*c-dz*n)/s,lz=(dx*n+dz*c)/s,p=pad/s;
  for(const r of state.HW)if(lx>r[0]-p&&lx<r[1]+p&&lz>r[2]-p&&lz<r[3]+p)return true;return false}
-export function openHit(x,z,pad){for(const c of state.ochunks.values()){if(Math.abs(x-c.i*state.OC-32)>48||Math.abs(z-c.j*state.OC-32)>48)continue;
-  for(const it of c.items){if(it.p.length===2&&it.p[0]==='e'){if(houseHit(it,x,z,pad))return true;continue}const r=/^[hs]\d/.test(it.p)?3.4:state.SOLID[it.p];const inArmory=false;if(r&&!inArmory&&!(it.p==='rock'&&it.sc<.7)&&Math.hypot(x-it.x,z-it.z)<r*it.sc+pad)return true}}
- return false}
+export function openHit(x,z,pad){
+ for(const c of state.ochunks.values()){
+  for(const it of c.items){
+   const dx=x-it.x,dz=z-it.z;
+   if(it.p==='wall'){
+    // Wall footprint uses a rotated rectangle expanded by the character radius.
+    const co=Math.cos(it.ry||0),si=Math.sin(it.ry||0);
+    const lx=dx*co-dz*si,lz=dx*si+dz*co,sc=Math.max(.01,it.sc||1);
+    if(Math.abs(lx)<.325*sc+pad && Math.abs(lz)<3.6*sc+pad)return true;
+    continue;
+   }
+   if(Math.abs(dx)>48||Math.abs(dz)>48)continue;
+   if(it.p.length===2&&it.p[0]==='e'){if(houseHit(it,x,z,pad))return true;continue}
+   const r=/^[hs]\\d/.test(it.p)?3.4:state.SOLID[it.p];
+   const inArmory=false;
+   if(r&&!inArmory&&!(it.p==='rock'&&it.sc<.7)&&Math.hypot(dx,dz)<r*it.sc+pad)return true;
+  }
+ }
+ return false
+}
 export function blocked(x,z,pad,self){if(openHit(x,z,pad))return true;
  for(const [v,[ds,r]] of state.HULL)if(v!==self){const a=v.userData.yaw||0;for(const d of ds)if(Math.hypot(x-v.position.x+Math.sin(a)*d,z-v.position.z+Math.cos(a)*d)<r+pad)return true}
  return false}
