@@ -1,7 +1,7 @@
 import { vw, vh } from './view.js';
 import { state } from './state.js';
-import { runLoader } from './loading.js';
 import { warmSelect } from './select.js';
+import { runLoader } from './loading.js';
 import { bootWeather, updateWeather } from './weather.js';
 import { bootInventory } from './inventory.js';
 import { garageCamera } from './garageIntro.js';
@@ -46,9 +46,10 @@ state.__cr=1;
 if(location.hash==='#debug')window.__g={tp(x,z){state.man.position.set(x,0,z)},st:()=>({foot: state.foot,openOn: state.openOn,cur: state.cur,inv: state.inv,kills: state.kills,hp: state.hp,loot:state.lootObjs.size,zs:state.zombies.slice(0,5).map(z=>[z.x|0,z.z|0,z.state]),man:state.man.position.toArray(),avatar:!!state.avatar,mixer:!!state.mixer}),equip,give(t){const w=state.WS[t];state.inv[t]=w.melee?{}:{mag:w.mag,res:w.give};equip(t)},fire,stab,lootObjs: state.lootObjs,zombies: state.zombies,ochunks: state.ochunks,man: state.man,camera: state.camera,setFoot(){state.foot=true;state.man.visible=true;state.ride=state.player;ui()},kill(){for(const z of state.zombies)if(z.state!=='gone'){z.hp=1}},setpitch(v){state.pitch=v},hurt,orbitSet(v){state.orbit=v},curlAxis: state.curlAxis,setCurl,bones: state.bones,hold: state.hold,avatarObj:()=>state.avatar};
 updateStream(0,0,true);
 setTier(state.tierName);
-showHome();
-runLoader(()=>{state.renderer.compile(state.scene,state.camera)});
+// The HTML loader is visible from the first paint. Keep the home screen hidden
+// until hero, zombie, dog and all lobby character/vehicle GLBs are ready.
 warmSelect();
+runLoader(() => showHome());
 state.last=performance.now();
 requestAnimationFrame(animate);
 addEventListener('resize',()=>{state.camera.aspect=vw()/vh();state.camera.updateProjectionMatrix();resizeView()});
