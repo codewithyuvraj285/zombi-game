@@ -27,7 +27,7 @@ export function walkStep(dt){if(state.board)return boardStep(dt);const go=state.
  if(go){if(move){const v=(state.crawl?1.6:fast?11:4.5)*dt,cs=Math.cos(state.orbit),sn=Math.sin(state.orbit),dx=x*cs+y*sn,dz=-x*sn+y*cs,p=state.man.position,indoors=state.garage.visible&&state.garage.position.z<1;
    let nx=THREE.MathUtils.clamp(p.x+dx*v,indoors?-18.5:-9,indoors?18.5:10),nz=THREE.MathUtils.clamp(p.z+dz*v,-16,27);
    const hit=(a,b)=>Math.abs(a-state.player.position.x)<2.9&&b>-2&&b<13;if(state.man.position.y<3){if(hit(nx,p.z))nx=p.x;if(hit(nx,nz))nz=p.z}
-   if(state.openOn){nx=p.x+dx*v;nz=p.z+dz*v;const stop=(a,b)=>blocked(a,b,.4);if(stop(nx,p.z))nx=p.x;if(stop(nx,nz))nz=p.z}
+   if(state.openOn){const stop=(a,b)=>blocked(a,b,.45),n=Math.ceil(v/.2)||1;nx=p.x;nz=p.z;for(let i=0;i<n;i++){const ax=nx+dx*v/n;if(!stop(ax,nz))nx=ax;const az=nz+dz*v/n;if(!stop(nx,az))nz=az}}
    if(state.gi)garageStep(p,p.x+dx*v,p.z+dz*v);else{p.x=nx;p.z=nz}state.man.rotation.y=Math.atan2(dx,dz)}
   state.vy-=26*dt;state.man.position.y=Math.max(0,state.man.position.y+state.vy*dt);if(!state.man.position.y)state.vy=0;pose(move,fast,dt)}
  const b=$('act'),can=state.running&&!state.paused&&(state.foot?nearDoor():state.intro>=1.2&&Math.abs(state.speed)<=3);

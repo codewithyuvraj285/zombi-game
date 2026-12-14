@@ -37,6 +37,10 @@ export function setupAvatar(g){const sc=g.scene,B=state.bones,V=()=>new state.V3
  state.AC.idle=state.mixer.clipAction(idle);state.AC.walk=act;
  for(const k in state.AC){state.AC[k].play();state.AC[k].setEffectiveWeight(k==='idle'?1:0)}
  state.mixer.update(0);
+ // lowest skinned vertex in the idle and walk poses = the real shoe sole
+ const P=V();let low=1e9;const sole=()=>{sc.updateMatrixWorld(true);sc.traverse(o=>{if(!o.isSkinnedMesh)return;const a=o.geometry.attributes.position,step=Math.max(1,a.count/4000|0),f=o.applyBoneTransform||o.boneTransform;for(let i=0;i<a.count;i+=step){P.fromBufferAttribute(a,i);f.call(o,i,P);low=Math.min(low,P.applyMatrix4(o.matrixWorld).y)}})};
+ sole();state.AC.idle.setEffectiveWeight(0);act.setEffectiveWeight(1);for(let i=0;i<8;i++){state.mixer.setTime(walk.duration*i/8);sole()}
+ act.setEffectiveWeight(0);state.AC.idle.setEffectiveWeight(1);state.mixer.setTime(0);if(low<1e8)sc.position.y-=low+.01;
  state.adjust=['Head','Spine','LeftUpLeg','LeftLeg','RightUpLeg','RightLeg','LeftArm','LeftForeArm','LeftHand','RightArm','RightForeArm','RightHand'].map(n=>({b:B[n],q:B[n].quaternion.clone()}));
  state.runW=state.airW=0;state.avatar=sc;state.pivot=new THREE.Group();state.pivot.add(sc);state.man.add(state.pivot);state.crawlW=state.crawlT=0;state.body.visible=false}
 // rotate a bone about the character's left-right axis, whatever its local axes are

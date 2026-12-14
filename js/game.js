@@ -59,7 +59,7 @@ export function update(dt){
  state.left=Math.max(0,state.left-dt);$('health').textContent=Math.floor(state.left/60)+':'+String(Math.floor(state.left%60)).padStart(2,'0');
  if(state.distance>=state.goal){state.score+=Math.floor(state.left)*10;return finish('DELIVERY COMPLETE','The container reached Niyati Transport, Nougai. Remaining time was added to your score.')}
  if(state.left<=0)return finish('TIME UP','The container did not arrive in time. Avoid crashes and keep your speed up.');state.comboT-=dt;if(state.comboT<=0)state.combo=1;
- const target=state.keys.brake?(state.speed>2?0:-15):state.keys.gas?95:42;
+ const target=state.keys.brake?(state.speed>2?0:-15):state.keys.gas?95:0;
  state.speed=THREE.MathUtils.damp(state.speed,target,state.keys.gas?1.1:state.keys.brake?3:0.45,dt);
  const steerInput=(state.keys.right?1:0)-(state.keys.left?1:0)||state.turn;
  state.steer=THREE.MathUtils.damp(state.steer,steerInput,5,dt);

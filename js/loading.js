@@ -36,9 +36,9 @@ export async function runLoader(build) {
   const tips = ['Tap the bag (or press I) to check weapons and ammo.', 'Press Tab to open or hide the full dashboard.', 'Press L for the flashlight after dark.', 'Walk up to the truck and tap ENTER to drive.', 'Headshots and the knife save ammo.'];
   $('ldTip').textContent = tips[Math.random() * tips.length | 0];
   // the bar eases toward the real download progress and never goes backwards
-  while (!assetsReady() && performance.now() - t0 < 40000) {
+  while (!assetsReady()) {
     shown += Math.max(0, assetProgress() * 85 - shown) * .3;
-    show(shown, 'Downloading characters…');
+    show(shown, performance.now() - t0 > 30000 ? 'Slow internet, still loading…' : 'Loading characters & vehicles…');
     await wait(60);
   }
   for (shown = Math.floor(shown); shown < 85; shown += 5) { show(shown, 'Downloading characters…'); await frame() }

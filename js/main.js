@@ -1,5 +1,6 @@
 import { vw, vh } from './view.js';
 import { state } from './state.js';
+import { runLoader } from './loading.js';
 import { warmSelect } from './select.js';
 import { bootWeather, updateWeather } from './weather.js';
 import { bootInventory } from './inventory.js';
@@ -46,6 +47,7 @@ if(location.hash==='#debug')window.__g={tp(x,z){state.man.position.set(x,0,z)},s
 updateStream(0,0,true);
 setTier(state.tierName);
 showHome();
+runLoader(()=>{state.renderer.compile(state.scene,state.camera)});
 warmSelect();
 state.last=performance.now();
 requestAnimationFrame(animate);
