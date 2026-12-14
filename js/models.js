@@ -18,7 +18,13 @@ export function vehicleModel(kind, parent) {
   load(c.file, 4e6, gl => {
     const s = gl.scene, wrap = new THREE.Group(); wrap.add(s); wrap.rotation.y = c.rot; wrap.updateMatrixWorld(true);
     let b = new THREE.Box3().setFromObject(wrap); wrap.scale.setScalar(c.len / (b.max.z - b.min.z)); wrap.updateMatrixWorld(true);
-    b = new THREE.Box3().setFromObject(wrap); const m = b.getCenter(new THREE.Vector3()); wrap.position.set(-m.x, -b.min.y, -m.z);
+    b = new THREE.Box3().setFromObject(wrap);
+    // Real-world scale: keep full-size vehicles around 2.25 m tall, just
+    // above a 1.75 m adult/teen character, while preserving model proportions.
+    const h = b.max.y - b.min.y;
+    if (h > 2.35) wrap.scale.multiplyScalar(2.35 / h);
+    wrap.updateMatrixWorld(true); b = new THREE.Box3().setFromObject(wrap);
+    const m = b.getCenter(new THREE.Vector3()); wrap.position.set(-m.x, -b.min.y, -m.z);
     s.traverse(o => { if (o.isMesh) { o.castShadow = true; linear(o.material); o.material.metalness = .1; o.material.roughness = .75 } });
     g.add(wrap);
   });

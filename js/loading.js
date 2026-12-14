@@ -43,9 +43,11 @@ export async function runLoader(build) {
   }
   // Do not fake the final percentage: the menu stays hidden until every tracked GLB
   // has either loaded and been prepared, or has failed and selected its fallback.
-  show(88, 'Preparing characters and vehicles…'); await frame(); await frame();
+  show(90, 'Preparing characters, vehicles and world…'); await frame(); await frame();
   try {
     build();
+    // Let Three.js finish a frame with all prepared assets before revealing the menu.
+    await frame(); await frame();
     show(100, 'Ready');
     await wait(350);
   } finally {

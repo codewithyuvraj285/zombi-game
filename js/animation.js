@@ -37,6 +37,11 @@ export function setupAvatar(g){const sc=g.scene,B=state.bones,V=()=>new state.V3
  state.AC.idle=state.mixer.clipAction(idle);state.AC.walk=act;
  for(const k in state.AC){state.AC[k].play();state.AC[k].setEffectiveWeight(k==='idle'?1:0)}
  state.mixer.update(0);
+ // Snap the complete skinned model's lowest point to the character origin.
+ // This also accounts for imported GLB pivots that are not at the soles.
+ sc.updateMatrixWorld(true);
+ const floorBox = new THREE.Box3().setFromObject(sc);
+ if (Number.isFinite(floorBox.min.y)) sc.position.y -= floorBox.min.y;
  state.adjust=['Head','Spine','LeftUpLeg','LeftLeg','RightUpLeg','RightLeg','LeftArm','LeftForeArm','LeftHand','RightArm','RightForeArm','RightHand'].map(n=>({b:B[n],q:B[n].quaternion.clone()}));
  state.runW=state.airW=0;state.avatar=sc;state.pivot=new THREE.Group();state.pivot.add(sc);state.man.add(state.pivot);state.crawlW=state.crawlT=0;state.body.visible=false}
 // rotate a bone about the character's left-right axis, whatever its local axes are
@@ -88,7 +93,7 @@ export function pose(move,fast,dt){if(!state.avatar)return;
  }
  if(state.hold.visible){const w=state.WS[state.cur];state.man.updateMatrixWorld(true);
   state.heldMesh.geometry=state.WG[state.cur];
-  const weaponScale=state.cur==='pistol'?2.15:state.cur==='knife'?2.0:1.65;
+  const weaponScale=state.cur==='pistol'?1.35:state.cur==='knife'?1.25:1.15;
   state.heldMesh.scale.setScalar(weaponScale);
   state.pole.set(-.5,-.9,-.35).applyQuaternion(state.man.quaternion);
   state.hold.localToWorld(state.gripW.set(0,0,0));solveArm('Right',state.gripW,state.pole);

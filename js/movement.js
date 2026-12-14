@@ -27,9 +27,9 @@ export function walkStep(dt){if(state.board)return boardStep(dt);const go=state.
  if(go){if(move){const v=(state.crawl?1.6:fast?11:4.5)*dt,cs=Math.cos(state.orbit),sn=Math.sin(state.orbit),dx=x*cs+y*sn,dz=-x*sn+y*cs,p=state.man.position,indoors=state.garage.visible&&state.garage.position.z<1;
    let nx=THREE.MathUtils.clamp(p.x+dx*v,indoors?-18.5:-9,indoors?18.5:10),nz=THREE.MathUtils.clamp(p.z+dz*v,-16,27);
    const hit=(a,b)=>Math.abs(a-state.player.position.x)<2.9&&b>-2&&b<13;if(state.man.position.y<3){if(hit(nx,p.z))nx=p.x;if(hit(nx,nz))nz=p.z}
-   if(state.openOn){
-     // Sweep the character capsule through short steps. A single end-point test
-     // lets a running character tunnel through thin walls at high frame deltas.
+   {
+     // Sweep the character capsule in every on-foot area (not only the streamed
+     // open-world mode). This prevents tunnelling through thin walls at sprint speed.
      const tx=p.x+dx*v,tz=p.z+dz*v,dist=Math.hypot(tx-p.x,tz-p.z),steps=Math.max(1,Math.ceil(dist/.18));
      let sx=p.x,sz=p.z;
      for(let q=1;q<=steps;q++){
