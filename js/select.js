@@ -4,6 +4,7 @@ import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
 import { state } from './state.js';
 import { gx } from './view.js';
 import { VEH } from './models.js';
+import { track } from './loading.js';
 
 const LIST = {
   hero: [['new', 'ROOKIE', 'characters/hero2'], ['old', 'NATHAN', 'characters/hero']],
@@ -25,8 +26,15 @@ export function getGLB(file, onProgress) {
 // Called once after the home screen is up: fetch the vehicles (small first) in the background,
 // so opening CHARACTER · VEHICLE shows them instantly instead of starting the download on tap.
 export function warmSelect() {
-  const run = async () => { for (const [, , file] of [...LIST.veh].sort((a, b) => (a[0] === 'gmc' ? -1 : 1))) { try { await getGLB(file) } catch (e) {} } };
-  (window.requestIdleCallback || (f => setTimeout(f, 800)))(run, { timeout: 2500 });
+  // Preload both character choices and both vehicle choices before the main menu
+  // appears. Each task participates in the same 100% loading gate as gameplay models.
+  const files = [...LIST.hero, ...LIST.veh].map(([, , file]) => file);
+  return Promise.all(files.map(async file => {
+    const t = track('lobby:' + file, 1);
+    try { await getGLB(file); }
+    catch (e) { console.warn('Lobby asset failed: ' + file, e); }
+    finally { t.finish(); }
+  }));
 }
 export function openSelect() {
   const el = document.createElement('div');
