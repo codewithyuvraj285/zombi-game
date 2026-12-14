@@ -4,9 +4,14 @@ import { equip } from './combat.js';
 import { feed, hudAmmo } from './hud.js';
 
 export function makeLoot(L){const root=new THREE.Group(),spin=new THREE.Group(),m=new THREE.Mesh(state.WG[L.type],state.gunMat);m.castShadow=false;
- const k=L.type==='ammo'?3.2:L.type==='pistol'?3.4:2.4;m.scale.setScalar(k);if(L.type!=='ammo')m.rotation.z=Math.PI/2;spin.add(m);root.add(spin);
- const beam=new THREE.Mesh(state.beamGeo,state.beamMats[L.type==='ammo'?'ammo':L.type==='knife'?'knife':'gun']);beam.position.y=6.4-(L.y||0)+.3;root.add(beam);
- root.position.set(L.x,L.y,L.z);state.fxRoot.add(root);return{root,spin,L}}
+ const k=L.type==='ammo'?1.65:L.type==='pistol'?1.75:1.45;
+ m.scale.setScalar(k);if(L.type!=='ammo')m.rotation.z=Math.PI/2;
+ m.geometry.computeBoundingBox();
+ const minY=m.geometry.boundingBox?m.geometry.boundingBox.min.y:0;
+ root.position.set(L.x,Math.max(0,L.y||0)-minY*k+.04,L.z);
+ spin.add(m);root.add(spin);
+ const beam=new THREE.Mesh(state.beamGeo,state.beamMats[L.type==='ammo'?'ammo':L.type==='knife'?'knife':'gun']);beam.position.y=6.7;root.add(beam);
+ state.fxRoot.add(root);return{root,spin,L}}
 export function lootSync(){const want=new Map();for(const c of state.ochunks.values())for(const it of c.items)if(it.loot)for(const L of it.loot)if(!state.taken.has(L.id))want.set(L.id,L);
  for(const [id,o] of state.lootObjs)if(!want.has(id)){state.fxRoot.remove(o.root);state.lootObjs.delete(id)}
  for(const [id,L] of want)if(!state.lootObjs.has(id))state.lootObjs.set(id,makeLoot(L))}
