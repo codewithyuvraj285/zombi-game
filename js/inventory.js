@@ -1,0 +1,94 @@
+// Survival inventory screen: missions, loadout silhouette, backpack grid, belt. Opens with I / Tab or the bag button.
+import { state } from './state.js';
+import { icon as uiIcon } from './icons.js';
+import { equip, startReload } from './combat.js';
+import { hudAmmo } from './hud.js';
+import { release } from './controls.js';
+import { QUOTA, VILLAGES } from './story.js';
+
+const $ = id => document.getElementById(id);
+const WEIGHT = { pistol: 1.2, pdw: 2.6, rifle: 3.8, knife: .4 }, CAP = 40, CELLS = 15;
+const AMMO_NAME = { pistol: '9MM ROUNDS', pdw: 'PDW ROUNDS', rifle: '5.56 ROUNDS' };
+let sel = null;
+
+const guns = () => ['pistol', 'pdw', 'rifle'].filter(k => state.inv[k]);
+function items() {
+  const l = [];
+  for (const k of state.ORDER) if (state.inv[k]) l.push({ id: 'w:' + k, kind: 'weapon', k });
+  for (const k of guns()) l.push({ id: 'a:' + k, kind: 'ammo', k });
+  return l;
+}
+const weight = () => state.ORDER.reduce((n, k) => n + (state.inv[k] ? WEIGHT[k] + (state.inv[k].res || 0) * .015 + (state.inv[k].mag || 0) * .015 : 0), 0);
+const icon = k => '<svg viewBox="0 0 100 44">' + (state.SVG && state.SVG[k] || '') + '</svg>';
+const ammoIcon = '<svg viewBox="0 0 100 44"><path d="M22 10h56v24H22z"/><path d="M28 14h8v16h-8zm12 0h8v16h-8zm12 0h8v16h-8zm12 0h8v16h-8z" fill="#0008"/></svg>';
+
+function missions() {
+  const s = state.story, D = s && s.dead || { normal: 0, dog: 0, senior: 0 }, n = D.normal + D.dog + D.senior;
+  const row = (t, a, b) => `<div class="mrow"><span>${t}</span><b>${a}/${b}</b><i><u style="width:${Math.min(100, a / b * 100)}%"></u></i></div>`;
+  const place = s ? VILLAGES[s.village] || '' : '';
+  const goal = !s ? 'FIND WEAPONS' : s.stage === 'kill' ? 'CLEAR THE VILLAGE' : s.village < VILLAGES.length - 1 ? 'DRIVE TO ' + VILLAGES[s.village + 1].toUpperCase() : 'DELIVER TO THE DEPOT';
+  return `<h3>MISSIONS</h3><div class="mhead"><small>LEVEL ${state.level || 1}${place ? ' · ' + place.toUpperCase() : ''}</small><b>${goal}</b></div>`
+    + (s && s.stage === 'kill' ? row('ZOMBIES', n, QUOTA) + row('DOGS', D.dog, 12) + row('SENIORS', D.senior, 3) : '<p class="mnote">Village is clear. Get back in the truck and follow the highway marker.</p>')
+    + `<div class="mstats"><div><small>KILLS</small><b>${state.kills | 0}</b></div><div><small>SCORE</small><b>${state.pts | 0}</b></div><div><small>HEALTH</small><b>${Math.ceil(state.hp)}</b></div></div>`;
+}
+function body() {
+  const slot = (l, v, on) => `<div class="eq${on ? ' on' : ''}"><small>${l}</small><span>${v}</span></div>`;
+  return `<div class="eqcol">${slot('HEAD', 'CAP', 1)}${slot('TORSO', 'JACKET', 1)}${slot('LEGS', 'TROUSERS', 1)}${slot('FEET', 'SNEAKERS', 1)}</div>
+  <svg class="man" viewBox="0 0 120 260"><g fill="#cfc7b4" opacity=".92"><circle cx="60" cy="30" r="17"/><path d="M60 11c-14 0-22 7-22 15h44c0-8-8-15-22-15z" fill="#4a5440"/><path d="M36 56h48l8 70-12 4-4-34-8 64h-14l-2-50-2 50H36l-8-64-4 34-12-4z"/><path d="M42 130h36l4 108H66l-6-70-6 70H38z" fill="#3a4250"/><rect x="38" y="234" width="18" height="14" rx="4" fill="#d8d2c2"/><rect x="64" y="234" width="18" height="14" rx="4" fill="#d8d2c2"/></g><rect x="84" y="62" width="22" height="46" rx="6" fill="#3f4a2c"/></svg>
+  <div class="eqcol">${slot('FLASHLIGHT', '—', 0)}${slot('BACKPACK', 'FIELD PACK', 1)}${slot('HANDS', state.cur ? state.WS[state.cur].name : 'EMPTY', !!state.cur)}</div>`;
+}
+function detail(it) {
+  if (!it) return '<div class="dname">BACKPACK EMPTY</div><p>Search the houses for guns, a knife and ammo. Glowing beams mark loot.</p>';
+  const w = state.WS[it.k], g = state.inv[it.k];
+  if (it.kind === 'ammo') return `<div class="dname">${AMMO_NAME[it.k]}</div><p>${g.res} in reserve · magazine ${g.mag}/${w.mag}. Reserve cap ${w.max}.</p><div class="dbtn"><button data-act="reload"${state.cur === it.k && g.res > 0 && g.mag < w.mag ? '' : ' disabled'}>RELOAD</button></div>`;
+  const st = w.melee ? `DMG ${w.dmg} · MELEE · RANGE ${w.range}` : `DMG ${w.dmg} · ${w.auto ? 'AUTO' : 'SEMI'} · ${Math.round(60 / w.cd)} RPM · RANGE ${w.range} · MAG ${g.mag}/${w.mag}`;
+  return `<div class="dname">${w.name}${state.cur === it.k ? ' <em>EQUIPPED</em>' : ''}</div><p>${st}</p><div class="dbtn"><button data-act="equip"${state.cur === it.k ? ' disabled' : ''}>EQUIP</button>${w.melee ? '' : `<button data-act="reload"${state.cur === it.k && g.res > 0 && g.mag < w.mag ? '' : ' disabled'}>RELOAD</button>`}</div>`;
+}
+function render() {
+  const list = items(); if (!list.find(i => i.id === sel)) sel = state.cur ? 'w:' + state.cur : (list[0] && list[0].id) || null;
+  const cur = list.find(i => i.id === sel);
+  let cells = '';
+  for (let i = 0; i < CELLS; i++) {
+    const it = list[i];
+    cells += it ? `<button class="cell${it.id === sel ? ' sel' : ''}${it.kind === 'weapon' && state.cur === it.k ? ' eqd' : ''}" data-id="${it.id}">${it.kind === 'ammo' ? ammoIcon + '<em>' + state.inv[it.k].res + '</em>' : icon(it.k) + (state.WS[it.k].melee ? '' : '<em>' + state.inv[it.k].mag + '</em>')}</button>` : '<div class="cell empty"></div>';
+  }
+  const belt = state.ORDER.map(k => `<button class="bslot${state.inv[k] ? '' : ' off'}${state.cur === k ? ' on' : ''}" data-belt="${k}"><u>${state.WS[k].key}</u>${icon(k)}</button>`).join('');
+  $('inv').innerHTML = `<div class="inv-top"><b>INVENTORY</b><span>MISSIONS · LOADOUT</span><button id="invClose" aria-label="Close">${uiIcon('close')}</button></div>
+  <div class="inv-grid"><section class="pn left">${missions()}</section>
+  <section class="pn mid"><h3>PLAYER</h3><div class="bodywrap">${body()}</div><div class="belt"><small>BELT</small><div>${belt}</div></div></section>
+  <section class="pn right"><h3>BACKPACK <b>${weight().toFixed(1)} / ${CAP} KG</b></h3><div class="cells">${cells}</div><div class="detail">${detail(cur)}</div></section></div>`;
+}
+export function openInv() {
+  if (state.invOpen || !state.openOn || !state.running || state.paused || state.gameOver || state.home || state.board) return;
+  state.invOpen = true; state.paused = true; state.firing = false; state.jx = state.jy = 0;
+  for (const k in state.held) state.held[k] = false; release();
+  render(); $('inv').style.display = 'flex'; document.body.classList.add('inv');
+}
+export function closeInv() {
+  if (!state.invOpen) return;
+  state.invOpen = false; state.paused = false; $('inv').style.display = 'none'; document.body.classList.remove('inv');
+}
+export const toggleInv = () => state.invOpen ? closeInv() : openInv();
+
+export function bootInventory() {
+  state.invOpen = false;
+  const root = $('inv');
+  root.addEventListener('pointerdown', e => e.stopPropagation());
+  root.addEventListener('click', e => {
+    const t = e.target.closest && e.target.closest('button'); if (!t) return;
+    if (t.id === 'invClose') return closeInv();
+    if (t.dataset.id) { sel = t.dataset.id; return render() }
+    if (t.dataset.belt) { if (state.inv[t.dataset.belt]) { equip(t.dataset.belt); sel = 'w:' + t.dataset.belt; render() } return }
+    if (t.dataset.act === 'equip') { const it = items().find(i => i.id === sel); if (it) equip(it.k); render() }
+    if (t.dataset.act === 'reload') { startReload(); closeInv() }
+    hudAmmo();
+  });
+  const b = $('invBtn');
+  b.addEventListener('pointerdown', e => { e.preventDefault(); e.stopPropagation(); toggleInv() });
+  addEventListener('keydown', e => {
+    if (e.target && e.target.tagName === 'INPUT') return;
+    const k = (e.key || '').toLowerCase();
+    if (k === 'i' || k === 'b') { if (state.home) return; e.preventDefault(); e.stopImmediatePropagation(); if (!e.repeat) toggleInv() }
+    else if (k === 'escape' && state.invOpen) closeInv();
+  }, true);
+}

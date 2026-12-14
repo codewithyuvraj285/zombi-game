@@ -1,0 +1,24 @@
+import { state } from './state.js';
+
+export function houseHit(it,x,z,pad){const dx=x-it.x,dz=z-it.z,s=it.sc;if(dx*dx+dz*dz>(6.5*s+pad)**2)return false;const c=Math.cos(it.ry),n=Math.sin(it.ry),lx=(dx*c-dz*n)/s,lz=(dx*n+dz*c)/s,p=pad/s;
+ for(const r of state.HW)if(lx>r[0]-p&&lx<r[1]+p&&lz>r[2]-p&&lz<r[3]+p)return true;return false}
+export function openHit(x,z,pad){for(const c of state.ochunks.values()){if(Math.abs(x-c.i*state.OC-32)>48||Math.abs(z-c.j*state.OC-32)>48)continue;
+  for(const it of c.items){if(it.p.length===2&&it.p[0]==='e'){if(houseHit(it,x,z,pad))return true;continue}const r=/^[hs]\d/.test(it.p)?3.4:state.SOLID[it.p];const inArmory=false;if(r&&!inArmory&&!(it.p==='rock'&&it.sc<.7)&&Math.hypot(x-it.x,z-it.z)<r*it.sc+pad)return true}}
+ return false}
+export function blocked(x,z,pad,self){if(openHit(x,z,pad))return true;
+ for(const [v,[ds,r]] of state.HULL)if(v!==self){const a=v.userData.yaw||0;for(const d of ds)if(Math.hypot(x-v.position.x+Math.sin(a)*d,z-v.position.z+Math.cos(a)*d)<r+pad)return true}
+ return false}
+export const focus=()=>state.foot?state.man.position:state.ride.position;
+export const nearRide=()=>{const d=v=>Math.hypot(state.man.position.x-v.position.x,state.man.position.z-v.position.z);return d(state.car)<5.5?state.car:d(state.player)<9?state.player:null};
+
+export function bootHouseColliders() {
+state.HW=[[-2.5,-2.2,-3.2,3.2],[-2.5,2.5,-3.2,-2.9],[-2.5,2.5,2.9,3.2],[2.2,2.5,-3.2,-1],[2.2,2.5,1,3.2]];
+}
+
+export function bootOpenColliders() {
+state.SOLID={neem:.8,mango:.8,banyan:2,palm:.6,pine:.6,rock:1.1,temple:3,pond:7,wall:1.6,barrel:.8,pole:.3,hay:1.8};
+}
+
+export function bootVehicleHulls() {
+state.HULL=new Map([[state.player,[[5,0,-5],2.3]],[state.car,[[2.2,-2.2],1.7]]]);
+}
