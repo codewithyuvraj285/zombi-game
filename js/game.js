@@ -9,7 +9,7 @@ import { showVitals } from './health.js';
 import { say, toggleMute, setHudMode } from './hud.js';
 import { setTier } from './performance.js';
 import { autoTier, ultraOK } from './scene.js';
-import { runLoader } from './loading.js';
+
 import { combatReset } from './melee.js';
 import { showHome } from './menu.js';
 import { startFoot } from './movement.js';
@@ -19,7 +19,7 @@ import { placeTraffic, spawnTraffic, updateTraffic } from './traffic.js';
 export function begin(){state.modal=false;state.invOpen=false;goLand();applyCtl();state.home=false;document.body.classList.remove('home');$('overlay').className='';setHome(false);state.intro=0;state.garage.visible=true;state.garage.position.z=0;state.door.position.y=0;state.factory.visible=false;for(const t of state.traffic)t.mesh.visible=true;startFoot();initSound();$('overlay').style.display='none';$('pause').style.display='block';$('pause').textContent='Ⅱ';state.running=true;state.paused=false;if(state.CFG.world==='open')enterOpen();storyStart()}
 export function restart(){resetGame();begin()}
 // START button: ask for landscape right now (needs the tap), show the loading percentage, then start.
-export function startGame(){if(state.loading)return;goLand();runLoader(begin)}
+export function startGame(){if(state.loading)return;goLand();begin()}
 export function showOverlay(title,copy,button,onClick){
  $('overlay').style.display='grid';
  $('overlay').innerHTML=`<div class="panel"><div class="logo-big"><div class="brand-mark">Z</div><b>Zombie Village</b></div><h1>${title}</h1><p>${copy}</p><button class="primary" id="again">${button}</button><button class="primary" id="homeBtn">HOME</button><div class="hint">Distance: ${state.distance.toFixed(2)} km · Score: ${Math.floor(state.score)} · Best: ${state.best}</div></div>`;
@@ -59,7 +59,7 @@ export function update(dt){
  state.left=Math.max(0,state.left-dt);$('health').textContent=Math.floor(state.left/60)+':'+String(Math.floor(state.left%60)).padStart(2,'0');
  if(state.distance>=state.goal){state.score+=Math.floor(state.left)*10;return finish('DELIVERY COMPLETE','The container reached Niyati Transport, Nougai. Remaining time was added to your score.')}
  if(state.left<=0)return finish('TIME UP','The container did not arrive in time. Avoid crashes and keep your speed up.');state.comboT-=dt;if(state.comboT<=0)state.combo=1;
- const target=state.keys.brake?(state.speed>2?0:-15):state.keys.gas?95:0;
+ const target=state.keys.brake?(state.speed>2?0:-15):state.keys.gas?95:42;
  state.speed=THREE.MathUtils.damp(state.speed,target,state.keys.gas?1.1:state.keys.brake?3:0.45,dt);
  const steerInput=(state.keys.right?1:0)-(state.keys.left?1:0)||state.turn;
  state.steer=THREE.MathUtils.damp(state.steer,steerInput,5,dt);
