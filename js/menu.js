@@ -1,3 +1,4 @@
+import { openSelect } from './select.js';
 import { storyHide } from './story.js';
 import { state } from './state.js';
 import { engine } from './audio.js';
@@ -25,11 +26,11 @@ export function showHome(){state.colorOpen=false;leaveOpen();storyHide();state.h
   <input id="cmd" class="cmd" type="text" maxlength="16" placeholder="Type here…" autocomplete="off" autocapitalize="off" spellcheck="false" enterkeyhint="go" aria-label="Command">
   ${state.colorOpen?`<div class="cpanel"><div class="chead"><span>COLOUR</span><button id="cclose" aria-label="Close colour panel">DONE</button></div>${swatches('cab')}${swatches('body')}</div>`:''}
   <div class="grps">
-  ${grp('pick','CHARACTER · VEHICLE',`<div class="opt">${btn('hero','new','New character')}${btn('hero','old','Old character')}</div><div class="opt">${btn('veh','army','Army truck')}${btn('veh','gmc','GMC pickup')}</div>`)}
+  <button class="primary" id="pickBtn">CHARACTER · VEHICLE</button>
   ${grp('world','WORLD',`<div class="opt">${btn('sky','day','Day')}${btn('sky','night','Night')}</div><div class="opt">${btn('road','two','Two-way traffic')}${btn('road','one','One-way')}</div><div class="opt">${btn('ctl','btn','Arrow buttons')}${btn('ctl','wheel','Steering wheel')}</div>`)}
   ${grp('gfx','GRAPHICS',`<div class="opt">${btn('gfx','auto','Auto')}${btn('gfx','low','Low')}${btn('gfx','medium','Med')}${btn('gfx','high','High')}${btn('gfx','ultra','Ultra',ultra?'':'soft')}</div><div class="opt">${btn('res','0.75','75%')}${btn('res','1','100%')}${btn('res','1.25','125%')}${btn('res','1.5','150%')}</div><div class="note">Active: <b>${state.tierName.toUpperCase()}</b> · Resolution ${Math.round((+state.CFG.res||1)*100)}%${ri?` · Rendering <b>${ri.w}×${ri.h}</b> px (${ri.pr.toFixed(2)}× pixel ratio, scale ${Math.round(state.renderScale*100)}%)`:''}${ultra?'':' · Ultra needs a desktop GPU with 8 GB+ memory'}</div>`)}
   </div></div>`;
-  $('start').onclick=startGame;
+  $('start').onclick=startGame;$('pickBtn').onclick=openSelect;
   const cmd=$('cmd'),check=()=>{if(COLOR_WORDS.includes(cmd.value.trim().toLowerCase())){state.colorOpen=true;draw()}};
   cmd.oninput=check;cmd.onkeydown=e=>{if(e.key==='Enter')check()};
   const done=$('cclose');if(done)done.onclick=()=>{state.colorOpen=false;draw()}};

@@ -16,6 +16,7 @@ function items() {
   const l = [];
   for (const k of state.ORDER) if (state.inv[k]) l.push({ id: 'w:' + k, kind: 'weapon', k });
   for (const k of guns()) l.push({ id: 'a:' + k, kind: 'ammo', k });
+  if (state.inv.med) l.unshift({ id: 'm:med', kind: 'med' });
   return l;
 }
 const weight = () => state.ORDER.reduce((n, k) => n + (state.inv[k] ? WEIGHT[k] + (state.inv[k].res || 0) * .015 + (state.inv[k].mag || 0) * .015 : 0), 0);
@@ -26,9 +27,9 @@ function missions() {
   const s = state.story, D = s && s.dead || { normal: 0, dog: 0, senior: 0 }, n = D.normal + D.dog + D.senior;
   const row = (t, a, b) => `<div class="mrow"><span>${t}</span><b>${a}/${b}</b><i><u style="width:${Math.min(100, a / b * 100)}%"></u></i></div>`;
   const place = s ? VILLAGES[s.village] || '' : '';
-  const goal = !s ? 'FIND WEAPONS' : s.stage === 'kill' ? 'CLEAR THE VILLAGE' : s.village < VILLAGES.length - 1 ? 'DRIVE TO ' + VILLAGES[s.village + 1].toUpperCase() : 'DELIVER TO THE DEPOT';
+  const goal = !s ? 'FIND WEAPONS' : !s.stage ? 'TAKE THE MEDICINE AND LEAVE THE GARAGE' : s.stage === 'kill' ? 'CLEAR THE VILLAGE' : s.village < VILLAGES.length - 1 ? 'DRIVE TO ' + VILLAGES[s.village + 1].toUpperCase() : 'DELIVER TO RAMPUR';
   return `<h3>MISSIONS</h3><div class="mhead"><small>LEVEL ${state.level || 1}${place ? ' · ' + place.toUpperCase() : ''}</small><b>${goal}</b></div>`
-    + (s && s.stage === 'kill' ? row('ZOMBIES', n, QUOTA) + row('DOGS', D.dog, 12) + row('SENIORS', D.senior, 3) : '<p class="mnote">Village is clear. Get back in the truck and follow the highway marker.</p>')
+    + (s && !s.stage ? '' : s && s.stage === 'kill' ? row('ZOMBIES', n, QUOTA) + row('DOGS', D.dog, 12) + row('SENIORS', D.senior, 3) : '<p class="mnote">Village is clear. Get back in the truck and follow the highway marker.</p>')
     + `<div class="mstats"><div><small>KILLS</small><b>${state.kills | 0}</b></div><div><small>SCORE</small><b>${state.pts | 0}</b></div><div><small>HEALTH</small><b>${Math.ceil(state.hp)}</b></div></div>`;
 }
 function body() {
@@ -37,7 +38,9 @@ function body() {
   <svg class="man" viewBox="0 0 120 260"><g fill="#cfc7b4" opacity=".92"><circle cx="60" cy="30" r="17"/><path d="M60 11c-14 0-22 7-22 15h44c0-8-8-15-22-15z" fill="#4a5440"/><path d="M36 56h48l8 70-12 4-4-34-8 64h-14l-2-50-2 50H36l-8-64-4 34-12-4z"/><path d="M42 130h36l4 108H66l-6-70-6 70H38z" fill="#3a4250"/><rect x="38" y="234" width="18" height="14" rx="4" fill="#d8d2c2"/><rect x="64" y="234" width="18" height="14" rx="4" fill="#d8d2c2"/></g><rect x="84" y="62" width="22" height="46" rx="6" fill="#3f4a2c"/></svg>
   <div class="eqcol">${slot('FLASHLIGHT', '—', 0)}${slot('BACKPACK', 'FIELD PACK', 1)}${slot('HANDS', state.cur ? state.WS[state.cur].name : 'EMPTY', !!state.cur)}</div>`;
 }
+const medIcon = '<svg viewBox="0 0 100 44"><rect x="28" y="8" width="44" height="30" rx="5" fill="#17a84b"/><path d="M46 14h8v5h6v8h-6v5h-8v-5h-6v-8h6z" fill="#fff"/></svg>';
 function detail(it) {
+  if (it && it.kind === 'med') return '<div class="dname">GREEN MEDICINE</div><p>Deliver it to Rampur village.</p>';
   if (!it) return '<div class="dname">BACKPACK EMPTY</div><p>Search the houses for guns, a knife and ammo. Glowing beams mark loot.</p>';
   const w = state.WS[it.k], g = state.inv[it.k];
   if (it.kind === 'ammo') return `<div class="dname">${AMMO_NAME[it.k]}</div><p>${g.res} in reserve · magazine ${g.mag}/${w.mag}. Reserve cap ${w.max}.</p><div class="dbtn"><button data-act="reload"${state.cur === it.k && g.res > 0 && g.mag < w.mag ? '' : ' disabled'}>RELOAD</button></div>`;
@@ -50,7 +53,7 @@ function render() {
   let cells = '';
   for (let i = 0; i < CELLS; i++) {
     const it = list[i];
-    cells += it ? `<button class="cell${it.id === sel ? ' sel' : ''}${it.kind === 'weapon' && state.cur === it.k ? ' eqd' : ''}" data-id="${it.id}">${it.kind === 'ammo' ? ammoIcon + '<em>' + state.inv[it.k].res + '</em>' : icon(it.k) + (state.WS[it.k].melee ? '' : '<em>' + state.inv[it.k].mag + '</em>')}</button>` : '<div class="cell empty"></div>';
+    cells += it && it.kind === 'med' ? `<button class="cell${it.id === sel ? ' sel' : ''}" data-id="${it.id}">${medIcon}</button>` : it ? `<button class="cell${it.id === sel ? ' sel' : ''}${it.kind === 'weapon' && state.cur === it.k ? ' eqd' : ''}" data-id="${it.id}">${it.kind === 'ammo' ? ammoIcon + '<em>' + state.inv[it.k].res + '</em>' : icon(it.k) + (state.WS[it.k].melee ? '' : '<em>' + state.inv[it.k].mag + '</em>')}</button>` : '<div class="cell empty"></div>';
   }
   const belt = state.ORDER.map(k => `<button class="bslot${state.inv[k] ? '' : ' off'}${state.cur === k ? ' on' : ''}" data-belt="${k}"><u>${state.WS[k].key}</u>${icon(k)}</button>`).join('');
   $('inv').innerHTML = `<div class="inv-top"><b>INVENTORY</b><span>MISSIONS · LOADOUT</span><button id="invClose" aria-label="Close">${uiIcon('close')}</button></div>

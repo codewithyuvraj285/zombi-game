@@ -10,9 +10,10 @@ export function makeLoot(L){const root=new THREE.Group(),spin=new THREE.Group(),
 export function lootSync(){const want=new Map();for(const c of state.ochunks.values())for(const it of c.items)if(it.loot)for(const L of it.loot)if(!state.taken.has(L.id))want.set(L.id,L);
  for(const [id,o] of state.lootObjs)if(!want.has(id)){state.fxRoot.remove(o.root);state.lootObjs.delete(id)}
  for(const [id,L] of want)if(!state.lootObjs.has(id))state.lootObjs.set(id,makeLoot(L))}
-export function nearLoot(){if(!state.openOn||!state.foot)return null;let best=null,bd=4.6;const p=state.man.position;for(const o of state.lootObjs.values()){const L=o.L;if(L.type==='knife'&&state.inv.knife)continue;const d=Math.hypot(L.x-p.x,L.z-p.z);if(d<bd){bd=d;best=o}}return best}
-export function lootName(t){return t==='ammo'?'AMMO BOX':state.WS[t].name}
+export function nearLoot(){if(!state.openOn||!state.foot)return null;let best=null,bd=4.6;const p=state.man.position;if(state.gi&&!state.inv.med&&state.med&&Math.hypot(state.med.position.x-p.x,state.med.position.z-p.z)<3)return{L:{type:'med'}};for(const o of state.lootObjs.values()){const L=o.L;if(L.type==='knife'&&state.inv.knife)continue;const d=Math.hypot(L.x-p.x,L.z-p.z);if(d<bd){bd=d;best=o}}return best}
+export function lootName(t){return t==='med'?'MEDICINE':t==='ammo'?'AMMO BOX':state.WS[t].name}
 export function lootHouse(){const o=nearLoot();if(!o||!state.running||state.paused)return false;const L=o.L,t=L.type;
+ if(t==='med'){state.inv.med=true;state.med.visible=false;feed('GREEN MEDICINE ADDED TO BACKPACK','pick');state.sfx.pick();return true}
  if(t==='ammo'){let any=false;for(const k of ['pistol','pdw','rifle'])if(state.inv[k]){state.inv[k].res=Math.min(state.WS[k].max,state.inv[k].res+state.WS[k].box);any=true}
   if(!any){feed('NEED A GUN FOR THIS AMMO','warn');return true}feed('AMMO RESUPPLIED','ammo')}
  else if(t==='knife'){state.inv.knife={};feed('RED FANG KNIFE ACQUIRED','pick');if(!state.cur)equip('knife')}

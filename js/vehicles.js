@@ -128,7 +128,7 @@ export function rebuild(){const p=state.player;if(p.userData.model)return;p.clea
 export function seatSwap(){
  if(state.board)return;
  if(state.foot){const v=nearRide();if(!v)return;
-  boardIn(v,()=>{state.ride=v;state.yaw=v.userData.yaw||0;state.foot=false;state.man.visible=false;say(v!==state.player?'DRIVE!':state.gi?'SHUTTER OPENING…':'GO!');stop();hudAmmo();if(state.gi&&v===state.player)state.gi.t=Math.max(state.gi.t,.05)})}
+  boardIn(v,()=>{state.ride=v;state.yaw=v.userData.yaw||0;state.foot=false;state.man.visible=false;say(v!==state.player?'DRIVE!':state.gi?(state.inv.med?'SHUTTER OPENING…':"You can't leave without the medicine. Find it first!"):'GO!');stop();hudAmmo();if(state.gi)state.gi.t=Math.max(state.gi.t,.05)})}
  else{if(Math.abs(state.speed)>3)return;state.ride.userData.yaw=state.yaw;
   if(!boardOut(state.ride)){say('DOOR BLOCKED');return}
   levelOut(state.ride);state.foot=true;stop()}}

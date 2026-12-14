@@ -63,7 +63,7 @@ export function updateOpen(dt){if(garageTick(dt))return;if(state.foot){state.spe
  $('speed').textContent=Math.round(Math.abs(state.speed));$('distance').textContent=state.okm.toFixed(2)}
 export function openFx(dt){const p=focus(),step=state.ride!==state.player?0:state.running&&!state.paused?state.speed*.45*dt:0;
  for(const w of state.player.children)if(w.userData.wheel)w.rotation.x+=step/.82;
- if(state.gi)state.garage.visible=true;track(state.gi?state.player.position:focus());updateMarks(p);openStream();if(!state.gi&&state.running&&!state.paused&&!state.gameOver)zUpdate(dt);state.ground.position.set(p.x,-.18,p.z);state.grassTex.offset.set((p.x/12.5)%1,(-p.z/12.5)%1);
+ if(state.gi)state.garage.visible=true;track(state.gi?state.ride.position:focus());updateMarks(p);openStream();if(!state.gi&&state.running&&!state.paused&&!state.gameOver)zUpdate(dt);state.ground.position.set(p.x,-.18,p.z);state.grassTex.offset.set((p.x/12.5)%1,(-p.z/12.5)%1);
  state.hills.position.set(p.x,0,p.z);const sp=snapSun(p);state.sun.position.copy(state.sunOff).add(new THREE.Vector3(sp.x,sp.y,sp.z));state.sun.target.position.set(sp.x,sp.y,sp.z)}
 export function enterOpen(){buildOpenWorld();combatReset();lootSync();hudVitals();$('help').textContent='WASD MOVE · SHIFT RUN · E PICK UP / ENTER VEHICLE · CLICK / F FIRE · R RELOAD · Q KNIFE · 1-4 / WHEEL SWITCH WEAPON · DRAG TO AIM'}
 

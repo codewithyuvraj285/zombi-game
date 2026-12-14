@@ -14,11 +14,7 @@ const linear = m => { if (m.map) m.map.encoding = THREE.LinearEncoding };
 export const VEH = { army: { file: 'vehicles/army.glb', len: 13.5, rot: Math.PI / 2, top: 5.9, z: -3 }, gmc: { file: 'vehicles/gmc.glb', len: 8.5, rot: 0, top: 2, z: -2.4 } };
 export function vehicleModel(kind, parent) {
   const c = VEH[kind], g = new THREE.Group();
-  // green medicine box
-  const box = new THREE.Mesh(new THREE.BoxGeometry(1.5, .9, 1.5), new THREE.MeshStandardMaterial({ color: 0x17a84b, emissive: 0x0b5c28 }));
-  const white = new THREE.MeshBasicMaterial({ color: 0xffffff });
-  for (const [w, d] of [[1, .3], [.3, 1]]) { const p = new THREE.Mesh(new THREE.BoxGeometry(w, .05, d), white); p.position.y = .47; box.add(p) }
-  box.position.set(0, c.top, c.z); g.add(box); parent.add(g);
+  parent.add(g);
   load(c.file, 4e6, gl => {
     const s = gl.scene, wrap = new THREE.Group(); wrap.add(s); wrap.rotation.y = c.rot; wrap.updateMatrixWorld(true);
     let b = new THREE.Box3().setFromObject(wrap); wrap.scale.setScalar(c.len / (b.max.z - b.min.z)); wrap.updateMatrixWorld(true);

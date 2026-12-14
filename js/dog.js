@@ -4,7 +4,7 @@ import { state } from './state.js';
 import { load, rig, DOG } from './models.js';
 import * as THREE from 'three';
 
-export function loadDog(){load('characters/dog2.glb',4e5,g=>{const base=rig(g,2.2,DOG);
+export function loadDog(){window.createImageBitmap=undefined;load('characters/dog2.glb',4e5,g=>{const base=rig(g,2.2,DOG);
  state.dogs=[0,1,2].map(i=>{const body=i?SU.clone(base):base,root=new THREE.Group(),b={};body.traverse(o=>{if(o.isBone)b[o.name]=o});root.add(body);root.rotation.order='YXZ';root.visible=false;state.scene.add(root);return{root,b,t:i}});state.dogN=0})}
 export function hideDog(){state.dogN=0;for(const d of state.dogs||[])d.root.visible=false}
 export function poseDog(z,dt){if(z.state==='gone'||!state.dogs)return;const d=state.dogs[state.dogN++];if(!d)return;d.root.visible=true;d.root.position.set(z.x,0,z.z);
