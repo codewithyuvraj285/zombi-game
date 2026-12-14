@@ -143,9 +143,9 @@ export function driveCar(dt){const car=state.ride,f=()=>[-Math.sin(state.yaw),-M
  const old=state.yaw;state.yaw-=vf*Math.tan(state.steer*.55/(1+Math.abs(vf)/14))/4.7*dt;
  state.vx=fx*vf-fz*vl;state.vz=fz*vf+fx*vl;[fx,fz]=f();
  const nx=car.position.x+state.vx*dt,nz=car.position.z+state.vz*dt;
- const small=car===state.car;if((small?[1.4,0,-1.4]:[3,0,-3]).some(d=>blocked(nx+fx*d,nz+fz*d,small?1.1:1.4,car))){const hit=Math.hypot(state.vx,state.vz);if(hit>12)hurt(Math.round((hit-12)*2));state.yaw=old;state.vx*=-.2;state.vz*=-.2;vf*=-.2}
+ if([3,0,-3].some(d=>blocked(nx+fx*d,nz+fz*d,1.4,car))){const hit=Math.hypot(state.vx,state.vz);if(hit>12)hurt(Math.round((hit-12)*2));state.yaw=old;state.vx*=-.2;state.vz*=-.2;vf*=-.2}
  else{car.position.x=nx;car.position.z=nz;state.okm+=Math.abs(vf)*dt/1000}
- car.rotation.y=Math.PI+state.yaw;tilt(car,vf,dt);for(const h of car.userData.front)h.rotation.y=-state.steer*.45;for(const w of car.userData.wheels)w.rotation.x+=vf*dt/.44;
+ car.rotation.y=Math.PI+state.yaw;tilt(car,vf,dt);for(const h of car.userData.front)h.rotation.y=-state.steer*.45;for(const w of car.userData.wheels)w.rotation.x+=vf*dt/.7;
  state.speed=vf*3.6;$('speed').textContent=Math.round(Math.abs(state.speed));$('distance').textContent=state.okm.toFixed(2)}
 export function openSeat(){seatSwap();hudAmmo();state.firing=false}
 
@@ -195,7 +195,7 @@ state.lootCrate=new THREE.Group();
  for(const x of [-1.27,1.27])bx(.2,.24,.14,x,1.72,1.12,dark);
  state.car.userData.wheels=[];state.car.userData.front=[];
  for(const z of [1.75,-1.75])for(const x of [-1.1,1.1]){const hub=new THREE.Group(),w=createTruck.wheel.clone();hub.position.set(x,.52,z);w.scale.setScalar(.62);hub.add(w);state.car.add(hub);state.car.userData.wheels.push(w);if(z>0)state.car.userData.front.push(hub)}}
-state.car.scale.setScalar(.85);
+state.car.scale.setScalar(1.35);
 state.car.visible=false;
 state.scene.add(state.car);
 state.alt=new THREE.Group();vehicleModel(state.CFG.veh==='army'?'gmc':'army',state.alt);state.alt.userData={wheels:[],front:[]};state.alt.visible=false;state.scene.add(state.alt);
