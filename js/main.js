@@ -1,5 +1,6 @@
 import { vw, vh } from './view.js';
 import { state } from './state.js';
+import { warmSelect } from './select.js';
 import { bootWeather, updateWeather } from './weather.js';
 import { bootInventory } from './inventory.js';
 import { garageCamera } from './garageIntro.js';
@@ -45,6 +46,7 @@ if(location.hash==='#debug')window.__g={tp(x,z){state.man.position.set(x,0,z)},s
 updateStream(0,0,true);
 setTier(state.tierName);
 showHome();
+warmSelect();
 state.last=performance.now();
 requestAnimationFrame(animate);
 addEventListener('resize',()=>{state.camera.aspect=vw()/vh();state.camera.updateProjectionMatrix();resizeView()});

@@ -10,6 +10,24 @@ const LIST = {
   veh: [['army', 'ARMY TRUCK', 'vehicles/army'], ['gmc', 'GMC PICKUP', 'vehicles/gmc']],
 };
 const cache = {};
+// One shared loader for the lobby: every model is downloaded once, parsed once and kept in memory.
+// Cache.enabled also lets the game's own loaders reuse the same downloaded bytes.
+THREE.Cache.enabled = true;
+const pend = {}, listeners = {}, glbUrl = f => new URL('../assets/' + f + '.glb', import.meta.url).href;
+export function getGLB(file, onProgress) {
+  if (cache[file]) return Promise.resolve(cache[file]);
+  if (onProgress) (listeners[file] = listeners[file] || new Set()).add(onProgress);
+  return pend[file] || (pend[file] = new Promise((res, rej) => new GLTFLoader().load(glbUrl(file),
+    g => { cache[file] = g; delete pend[file]; res(g) },
+    e => { const L = listeners[file]; if (L) L.forEach(f => f(e)) },
+    e => { delete pend[file]; rej(e) })));
+}
+// Called once after the home screen is up: fetch the vehicles (small first) in the background,
+// so opening CHARACTER · VEHICLE shows them instantly instead of starting the download on tap.
+export function warmSelect() {
+  const run = async () => { for (const [, , file] of [...LIST.veh].sort((a, b) => (a[0] === 'gmc' ? -1 : 1))) { try { await getGLB(file) } catch (e) {} } };
+  (window.requestIdleCallback || (f => setTimeout(f, 800)))(run, { timeout: 2500 });
+}
 export function openSelect() {
   const el = document.createElement('div');
   el.style.cssText = 'position:fixed;inset:0;z-index:200;background:radial-gradient(circle at 50% 55%,#3b4a63,#0b0e16 75%);color:#fff;font-family:system-ui,sans-serif;touch-action:none';
@@ -45,7 +63,16 @@ export function openSelect() {
       w.position.sub(new THREE.Vector3(c.x, box.min.y - (tab === 'hero' ? .08 : 0), c.z));
       stage.clear(); stage.add(w);
     };
-    if (cache[file]) put(cache[file]); else new GLTFLoader().load(new URL('../assets/' + file + '.glb', import.meta.url).href, g => { cache[file] = g; put(g) });
+    const ref = LIST[tab][i];
+    if (cache[file]) put(cache[file]);
+    else {
+      name.textContent = label + '  ·  Loading…';
+      getGLB(file, e => { if (LIST[tab][i] === ref && e.total) name.textContent = label + '  ·  ' + Math.round(e.loaded / e.total * 100) + '%' })
+        .then(g => { if (LIST[tab][i] === ref) { name.textContent = label; put(g) } })
+        .catch(() => { if (LIST[tab][i] === ref) name.textContent = label + '  ·  failed, swipe to retry' });
+    }
+    // start the neighbours downloading right away so the next swipe is instant
+    for (const [, , f] of LIST[tab]) if (!cache[f] && !pend[f]) getGLB(f).catch(() => {});
   }
   const move = d => { i = (i + d + LIST[tab].length) % LIST[tab].length; show(d) };
   const close = () => { open = false; r.dispose(); r.forceContextLoss(); el.remove() };

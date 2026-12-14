@@ -6,10 +6,6 @@ import { track } from './loading.js';
 
 const heroFile=()=>state.CFG.hero==='old'?'hero':'hero2';
 
-export function poseOld(move,fast,dt){state.phase+=dt*(fast?11:7)*(move?1:0);const a=move?(fast?.9:.5):0,air=state.man.position.y>.05;
- state.legs.forEach((l,i)=>{const t=state.phase+i*Math.PI;l.hip.rotation.x=air?-.5+i*.3:Math.sin(t)*a;l.knee.rotation.x=air?1:Math.max(0,Math.cos(t))*a*1.5});
- state.arms.forEach((m,i)=>{const t=state.phase+(1-i)*Math.PI;m.sh.rotation.x=air?-.6:Math.sin(t)*a*.9;m.el.rotation.x=move&&fast?-1.2:-.12});
- state.body.rotation.x=move&&fast?.18:0;state.body.position.y=move&&!air?Math.abs(Math.cos(state.phase))*(fast?.05:.025):Math.sin(performance.now()*.002)*.006}
 export function loadAvatar(){const t=track('hero',state.CFG.hero==='old'?1818488:13e6);new GLTFLoader().load(new URL('../assets/characters/'+heroFile()+'.glb',import.meta.url).href,g=>{try{setupAvatar(g)}finally{t.finish()}},t.progress,e=>{t.finish();console.warn('Hero model load failed, using built-in character',e)})}
 // Renderpeople "Nathan" rig: bone names look like rp_nathan_animated_003_walking_upperarm_r_049
 const ALIAS={RightArm:'upperarm_r',RightForeArm:'lowerarm_r',RightHand:'hand_r',LeftArm:'upperarm_l',LeftForeArm:'lowerarm_l',LeftHand:'hand_l',
@@ -63,7 +59,7 @@ export function updateHold(dt,move,fast){const w=state.cur&&state.WS[state.cur];
  else{z-=state.recoil*.05;rx-=state.recoil*.1;if(state.reloadT>0){const p=1-state.reloadT/w.rel,s=Math.sin(Math.min(1,p)*Math.PI);y-=.13*s;rx+=.65*s;x+=.04*s}}
  state.hold.position.set(x,y+bob,z);state.hold.rotation.set(rx,ry,rz);
  if(state.flashT>0){state.flash.visible=true;state.flash.position.set(...(w.muz||[0,0,0]).map((v,i)=>v-(w.grip?w.grip[i]:0)))}else state.flash.visible=false}
-export function pose(move,fast,dt){if(!state.avatar)return poseOld(move,fast,dt);
+export function pose(move,fast,dt){if(!state.avatar)return;
  const air=state.man.position.y>.06,tgt=move&&!state.crawl?'walk':'idle',k=Math.min(1,dt*12);
  // undo last frame's extra rotations so they never accumulate
  for(const a of state.adjust)a.b.quaternion.copy(a.q);

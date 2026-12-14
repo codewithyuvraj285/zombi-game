@@ -20,7 +20,7 @@ export function toggleSeat(){if(state.home||!state.running||state.paused)return;
  else{if(Math.abs(state.speed)>3||state.intro<1.2)return;state.foot=true;state.speed=0;state.man.visible=true;state.man.position.set(state.player.position.x+4,0,.4);state.man.rotation.y=1.57;if(state.openOn)state.man.position.set(state.player.position.x+Math.cos(state.yaw)*4.5,0,state.player.position.z-Math.sin(state.yaw)*4.5);state.orbit=0;release()}
  ui()}
 export function walkStep(dt){if(state.board)return boardStep(dt);const go=state.running&&!state.paused&&state.foot;
- if(state.home){state.man.visible=true;state.man.position.set(5.5,0,-3);state.man.rotation.y=2.2;pose(false,false,dt);return}
+ if(state.home){state.man.visible=false;return}
  const k=(a,b)=>state.held[a]||state.held[b]?1:0;let x=state.jx+k('d','arrowright')-k('a','arrowleft'),y=state.jy+k('s','arrowdown')-k('w','arrowup'),n=Math.hypot(x,y);
  if(n>1){x/=n;y/=n;n=1}const move=go&&n>.12,fast=move&&!state.crawl&&!state.tired&&(state.runOn||state.held.shift||Math.hypot(state.jx,state.jy)>.95);
  if(state.running&&!state.paused)vitals(fast,dt);

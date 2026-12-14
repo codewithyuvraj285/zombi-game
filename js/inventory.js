@@ -50,16 +50,24 @@ function detail(it) {
 function render() {
   const list = items(); if (!list.find(i => i.id === sel)) sel = state.cur ? 'w:' + state.cur : (list[0] && list[0].id) || null;
   const cur = list.find(i => i.id === sel);
-  let cells = '';
-  for (let i = 0; i < CELLS; i++) {
-    const it = list[i];
-    cells += it && it.kind === 'med' ? `<button class="cell${it.id === sel ? ' sel' : ''}" data-id="${it.id}">${medIcon}</button>` : it ? `<button class="cell${it.id === sel ? ' sel' : ''}${it.kind === 'weapon' && state.cur === it.k ? ' eqd' : ''}" data-id="${it.id}">${it.kind === 'ammo' ? ammoIcon + '<em>' + state.inv[it.k].res + '</em>' : icon(it.k) + (state.WS[it.k].melee ? '' : '<em>' + state.inv[it.k].mag + '</em>')}</button>` : '<div class="cell empty"></div>';
-  }
-  const belt = state.ORDER.map(k => `<button class="bslot${state.inv[k] ? '' : ' off'}${state.cur === k ? ' on' : ''}" data-belt="${k}"><u>${state.WS[k].key}</u>${icon(k)}</button>`).join('');
+  // PUBG style item list: one row per item (icon, name, count)
+  const rows = list.length ? list.map(it => {
+    const on = it.id === sel ? ' sel' : '', eq = it.kind === 'weapon' && state.cur === it.k ? ' eqd' : '';
+    if (it.kind === 'med') return `<button class="irow${on}" data-id="${it.id}">${medIcon}<span>GREEN MEDICINE</span><b>1</b></button>`;
+    if (it.kind === 'ammo') return `<button class="irow${on}" data-id="${it.id}">${ammoIcon}<span>${AMMO_NAME[it.k]}</span><b>${state.inv[it.k].res}</b></button>`;
+    const w = state.WS[it.k];
+    return `<button class="irow${on}${eq}" data-id="${it.id}">${icon(it.k)}<span>${w.name}</span><b>${w.melee ? '' : state.inv[it.k].mag}</b></button>`;
+  }).join('') : '<p class="mnote">Backpack is empty.</p>';
+  // weapon slots on the right, like the numbered PUBG weapon boxes
+  const belt = state.ORDER.map(k => {
+    const w = state.WS[k], g = state.inv[k];
+    return `<button class="wslot${g ? '' : ' off'}${state.cur === k ? ' on' : ''}" data-belt="${k}"><u>${w.key}</u><strong>${w.name}</strong>${g && !w.melee ? `<em>${g.mag}<small>${g.res}</small></em>` : ''}${icon(k)}</button>`;
+  }).join('');
   $('inv').innerHTML = `<div class="inv-top"><b>INVENTORY</b><span>MISSIONS · LOADOUT</span><button id="invClose" aria-label="Close">${uiIcon('close')}</button></div>
   <div class="inv-grid"><section class="pn left">${missions()}</section>
-  <section class="pn mid"><h3>PLAYER</h3><div class="bodywrap">${body()}</div><div class="belt"><small>BELT</small><div>${belt}</div></div></section>
-  <section class="pn right"><h3>BACKPACK <b>${weight().toFixed(1)} / ${CAP} KG</b></h3><div class="cells">${cells}</div><div class="detail">${detail(cur)}</div></section></div>`;
+  <section class="pn list"><h3>BACKPACK <b>${weight().toFixed(1)} / ${CAP} KG</b></h3><div class="irows">${rows}</div></section>
+  <section class="pn mid"><div class="bodywrap">${body()}</div></section>
+  <section class="pn right"><div class="wslots">${belt}</div><div class="detail">${detail(cur)}</div></section></div>`;
 }
 export function openInv() {
   if (state.invOpen || !state.openOn || !state.running || state.paused || state.gameOver || state.home || state.board) return;
