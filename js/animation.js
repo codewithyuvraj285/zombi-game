@@ -4,6 +4,7 @@ import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
 import { state } from './state.js';
 import { canvasTex } from './utils.js';
 import { track } from './loading.js';
+import { addCuteHeroDetails } from './animeModels.js';
 
 const heroFile=()=>state.CFG.hero==='old'?'hero':'hero2';
 
@@ -25,6 +26,7 @@ export function setupAvatar(g){const sc=g.scene,B=state.bones,V=()=>new state.V3
   if(o.isMesh){o.frustumCulled=false;o.castShadow=true;
   for(const m of [].concat(o.material)){for(const k of ['map','emissiveMap'])if(m[k]){m[k].encoding=THREE.LinearEncoding;m[k].anisotropy=2;m[k].needsUpdate=true}
    if('metalness' in m){m.metalness=Math.min(m.metalness,.12);m.roughness=Math.max(m.roughness,.62)}m.needsUpdate=true}}});
+ addCuteHeroDetails(B.Head);
  const src=g.animations.find(a=>/^walk$/i.test(a.name))||g.animations[0],hipT=B.Hips.name+'.position';
  // in-place walk: keep rotations and the hip bob, drop root motion (the game moves the character itself)
  const walk=new THREE.AnimationClip('walk',src.duration,src.tracks.filter(t=>t.name.endsWith('.quaternion')||(state.CFG.hero==='old'&&t.name===hipT)));
