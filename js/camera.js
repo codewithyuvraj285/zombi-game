@@ -25,7 +25,7 @@ export function footCamera(dt){if(fpsOn()){ // CLOSE view: camera sits at the he
  const p=state.man.position,sn=Math.sin(state.orbit),cs=Math.cos(state.orbit),pf=state.fpsPitch||0,cp=Math.cos(pf),y=2.85+p.y;
  state.camera.position.set(p.x,y,p.z);state.camera.lookAt(p.x-sn*cp,y+Math.sin(pf),p.z-cs*cp);
  if(state.camera.fov!==72){state.camera.fov=72;state.camera.updateProjectionMatrix()}return}
- const p=state.man.position,k=1-Math.exp(-9*dt),sn=Math.sin(state.orbit),cs=Math.cos(state.orbit),ty=2.9+p.y*.6,tx=p.x+cs*.8,tz=p.z-sn*.8;let d=7;
+ const p=state.man.position,k=1-Math.exp(-7*dt),sn=Math.sin(state.orbit),cs=Math.cos(state.orbit),ty=1.55+p.y*.25,tx=p.x+cs*.8,tz=p.z-sn*.8;let d=8.5;
  const at=()=>[tx+sn*Math.cos(state.pitch)*d,tz+cs*Math.cos(state.pitch)*d];
  if(state.openOn)while(d>3&&openHit(...at(),.3))d-=.5; // do not let the camera enter walls or trunks
  const [x,z]=at();state.camera.position.lerp(new THREE.Vector3(x,ty+Math.sin(state.pitch)*d,z),k);state.aim.lerp(new THREE.Vector3(tx,ty,tz),k);state.camera.lookAt(state.aim);
