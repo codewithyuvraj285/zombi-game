@@ -1,4 +1,5 @@
 # Build and deploy the Vite game to GitHub Pages whenever main changes.
+# Uses the repository's pinned Three.js dependency.
 name: Deploy (Vite build)
 on:
   push:
