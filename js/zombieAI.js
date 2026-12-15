@@ -13,15 +13,15 @@ export const zPart=(geo,cap)=>{const m=new THREE.InstancedMesh(geo,state.kitMat,
 export const node=(p,x,y,z)=>{const o=new THREE.Object3D();o.position.set(x,y,z);p.add(o);return o};
 export const zCount=()=>state.tierName==='low'?8:state.tierName==='medium'?12:16;
 // normal dies to one hit; dog and senior are rare (one of each at most) and much tougher
-export const KINDS={normal:{hp:30,run:6.2,dmg:10,y:2,r:1},dog:{hp:4,run:9,dmg:8,y:1,r:.9},senior:{hp:8,run:4.8,dmg:22,y:2,r:1.1}};
+export const KINDS={normal:{hp:30,run:6.2,dmg:10,y:2,r:1},dog:{hp:4,run:9,dmg:8,y:1,r:.9},senior:{hp:8,run:4.8,dmg:22,y:2,r:1.1},brute:{hp:110,run:3.7,dmg:28,y:3,r:1.5}};
 // per village: 50 in total = 35 normal + 12 dogs + 3 seniors
 export const TOTAL={normal:35,dog:12,senior:3},AT_ONCE={normal:16,dog:3,senior:1};
-function pickKind(z){const q=state.story;if(!q)return'normal';if(q.stage!=='kill')return null;
+function pickKind(z){const q=state.story;if(!q){const roll=Math.random();return roll<.055?'brute':roll<.13?'dog':roll<.18?'senior':'normal'}if(q.stage!=='kill')return null;
  const left=Object.keys(TOTAL).map(k=>{const alive=state.zombies.filter(o=>o!==z&&o.kind===k&&o.state!=='gone'&&o.state!=='down').length;
   return[k,alive<AT_ONCE[k]?Math.max(0,TOTAL[k]-q.dead[k]-alive):0]});
  let r=Math.random()*left.reduce((n,l)=>n+l[1],0);for(const [k,n] of left)if((r-=n)<0)return k;return null}
-export function died(z){state.kills++;if(state.story)state.story.dead[z.kind]++}
-export function zSpawn(z){const kind=pickKind(z);if(!kind){z.state='gone';z.t=1;return}const f=focus();for(let i=0;i<12;i++){const a=R(0,6.28),d=R(34,70),x=f.x+Math.cos(a)*d,y=f.z+Math.sin(a)*d;if(!openHit(x,y,1)){Object.assign(z,{x,z:y,a:R(0,6.28),state:'walk',t:R(1,5),cool:0,down:0,kind,hp:KINDS[kind].hp,ph:R(0,6),s:kind==='senior'?2.5:R(1.72,1.95)});return}}z.state='gone';z.t=1}
+export function died(z){state.kills++;if(state.story&&state.story.dead[z.kind]!=null)state.story.dead[z.kind]++}
+export function zSpawn(z){const kind=pickKind(z);if(!kind){z.state='gone';z.t=1;return}const f=focus();for(let i=0;i<12;i++){const a=R(0,6.28),d=R(34,70),x=f.x+Math.cos(a)*d,y=f.z+Math.sin(a)*d;if(!openHit(x,y,1)){Object.assign(z,{x,z:y,a:R(0,6.28),state:'walk',t:R(1,5),cool:0,down:0,kind,hp:KINDS[kind].hp,ph:R(0,6),s:kind==='brute'?2.65:kind==='senior'?2.5:R(1.72,1.95)});return}}z.state='gone';z.t=1}
 export function zReset(){state.zombies.length=0;for(let i=0;i<state.ZMAX;i++){const z={x:0,z:0};zSpawn(z);state.zombies.push(z)}for(const m of state.zMeshes)m.visible=true;zUpdate(0)}
 export function zHide(){hideDog();hideZombies();for(const m of state.zMeshes)m.visible=false}
 export function zUpdate(dt){const n=zCount(),f=focus(),driving=!state.foot,hull=driving&&state.HULL.get(state.ride);if(driving)state.ride.userData.yaw=state.yaw;hideDog();hideZombies();
@@ -48,7 +48,7 @@ export function zUpdate(dt){const n=zCount(),f=focus(),driving=!state.foot,hull=
   const dead=z.state==='down',run=z.state==='chase'&&!z.attack,sw=dead||z.attack?0:Math.sin(z.ph)*(run?.8:.4),k=z.state==='gone'||z.kind==='dog'||state.zModels?0:z.s;
   if(z.kind==='dog')poseDog(z,dt);
   else if(state.zModels)poseZombie(z,i,dt); // the box zombie below only shows until the model has loaded
-  const tint=state.tint.setHex(z.kind==='senior'?0xff6a5a:0xffffff);
+  const tint=state.tint.setHex(z.kind==='brute'?0x9a5638:z.kind==='senior'?0xff6a5a:0xffffff);
   state.zTorso.setColorAt(i,tint);state.zHead.setColorAt(i,tint);for(const s of [0,1]){state.zArm.setColorAt(i*2+s,tint);state.zLeg.setColorAt(i*2+s,tint)}
   state.rig.position.set(z.x,dead?Math.min(.3,z.down):0,z.z);state.rig.rotation.set(dead?-Math.min(1.55,z.down*5):0,z.a,0);state.rig.scale.setScalar(k);
   state.hips.rotation.set(run?.42:.18,0,Math.sin(z.ph*.5)*.08);state.headJ.rotation.set(-.1,0,Math.sin(z.ph*.7+i)*.22);
