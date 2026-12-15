@@ -1,0 +1,75 @@
+/* Premium Tactical Glass UI — layered after the original transparent HUD */
+:root{
+  --glass:rgba(13,20,21,.48);
+  --glass2:rgba(17,25,26,.66);
+  --gb:rgba(220,195,145,.28);
+  --acc:#d8ad68;
+  --acc2:#9b7540;
+}
+#top{filter:drop-shadow(0 8px 18px rgba(0,0,0,.24))}
+.brand,.stat,#vit,#ammoBox,.slot,#tally div,#compass,#task,#navmap,#map,
+#feed .fd,.fd,#vitals,#arsenal,#dial>div,#dock button,#pause,#mute,#view,
+#hudBtn,#torchBtn,#invBtn,.ctrl,#walk button,#fireBtn,#meleeBtn,#reloadBtn,
+#act,.bslot{
+  background:linear-gradient(145deg,rgba(37,47,47,.72),rgba(8,14,15,.62))!important;
+  background-image:linear-gradient(145deg,rgba(255,255,255,.075),rgba(255,255,255,.012))!important;
+  border:1px solid var(--gb)!important;
+  box-shadow:inset 0 1px 0 rgba(255,255,255,.16),0 7px 18px rgba(0,0,0,.28)!important;
+  -webkit-backdrop-filter:blur(12px) saturate(125%)!important;
+  backdrop-filter:blur(12px) saturate(125%)!important;
+}
+.brand{border-radius:9px!important;padding:6px 10px!important}
+.brand-mark{filter:drop-shadow(0 0 7px rgba(216,173,104,.38))!important}
+.stat{border-radius:9px!important;min-height:42px}
+.stat small{color:rgba(239,229,208,.72)!important;letter-spacing:1px}
+.stat strong{color:#fff8eb!important;text-shadow:0 1px 8px #000}
+#vit,#ammoBox,#tally div,#compass,#task,#navmap,#map,#vitals{border-radius:10px!important}
+#dock button,#pause,#mute,#view,#hudBtn,#torchBtn,#invBtn{
+  border-radius:11px!important;color:#f4ead7!important;
+  transition:transform .15s ease,border-color .15s ease,background .15s ease!important;
+}
+#dock button:active,#pause:active,#mute:active,#view:active,
+#hudBtn:active,#torchBtn:active,#invBtn:active{transform:scale(.94)!important}
+#dock button.on,#dock #torchBtn.on{color:#f2c77e!important;border-color:#e0b875!important;background:rgba(190,145,75,.22)!important}
+.ctrl,#walk button,#fireBtn,#meleeBtn,#reloadBtn{
+  border-radius:16px!important;color:#fff8ed!important;
+  text-shadow:0 1px 4px #000!important;
+  transition:transform .12s ease,filter .12s ease!important;
+}
+.ctrl:active,.ctrl.active,#walk button:active,#walk #run.on,#walk #crawl.on,
+#fireBtn:active,#meleeBtn:active,#reloadBtn:active{
+  background:linear-gradient(145deg,rgba(211,163,91,.88),rgba(119,83,39,.9))!important;
+  border-color:rgba(255,224,168,.9)!important;transform:scale(.95)!important;
+}
+#fireBtn{border-color:rgba(202,88,70,.55)!important}
+#map,#navmap{box-shadow:0 8px 22px rgba(0,0,0,.32)!important}
+#dial{filter:drop-shadow(0 8px 16px rgba(0,0,0,.35))}
+#dial>div{border-radius:50%!important}
+.bar,#vitals i{background:rgba(255,255,255,.13)!important;border:1px solid rgba(255,255,255,.18)!important}
+#route i{background:linear-gradient(90deg,#d8ad68 calc(var(--p,0)*100%),rgba(255,255,255,.16) 0)!important;box-shadow:0 0 0 1px rgba(255,255,255,.22)!important}
+#act{border-radius:24px!important;padding:9px 16px!important;background:linear-gradient(145deg,rgba(191,142,69,.92),rgba(104,72,34,.92))!important;border-color:#f4d49a!important}
+#feed .fd,.fd{border-radius:8px!important;padding:7px 11px!important}
+#inv{background:rgba(2,6,7,.58)!important;-webkit-backdrop-filter:blur(8px)!important;backdrop-filter:blur(8px)!important}
+#inv .pn{
+  background:linear-gradient(145deg,rgba(31,42,42,.88),rgba(7,12,13,.91))!important;
+  border:1px solid rgba(220,195,145,.32)!important;border-radius:14px!important;
+  box-shadow:0 22px 65px rgba(0,0,0,.5),inset 0 1px rgba(255,255,255,.12)!important;
+  -webkit-backdrop-filter:blur(18px)!important;backdrop-filter:blur(18px)!important;
+}
+.irow{background:rgba(255,255,255,.055)!important;border:1px solid rgba(255,255,255,.08)!important;border-left:3px solid transparent!important;border-radius:6px!important}
+.irow.sel{background:rgba(216,173,104,.17)!important;border-left-color:#e0b875!important}
+.eq{background:rgba(255,255,255,.045)!important;border:1px solid rgba(255,255,255,.16)!important;border-radius:7px!important}
+.eq.on{background:rgba(216,173,104,.13)!important;border-color:#d8ad68!important}
+.wslot{border-bottom-color:rgba(255,255,255,.18)!important}
+.wslot.on{border-bottom-color:#e0b875!important}
+#overlay .panel{border:1px solid rgba(220,195,145,.34)!important;box-shadow:0 26px 85px rgba(0,0,0,.62),inset 0 1px rgba(255,255,255,.13)!important}
+#overlay .primary{box-shadow:0 8px 22px rgba(133,65,38,.28),inset 0 1px rgba(255,255,255,.25)!important}
+#crosshair{filter:drop-shadow(0 0 3px rgba(0,0,0,.9))}
+@media(max-width:600px){
+  .stat{min-height:36px;padding:4px 7px!important}
+  #map,#navmap{box-shadow:0 5px 14px rgba(0,0,0,.3)!important}
+  #inv .pn{border-radius:10px!important}
+}
+@media(prefers-reduced-motion:reduce){
+  .ctrl,#dock button,#pause,#mute,#view{transition:none!important}
+}
