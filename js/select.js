@@ -1,6 +1,6 @@
 // Free Fire style lobby: swipe (or arrows) through 3D characters and vehicles
 import * as THREE from 'three';
-import { GLTFLoader } from 'three/examples/jsm/loaders/GLTFLoader.js';
+import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
 import { state } from './state.js';
 import { gx } from './view.js';
 import { VEH } from './models.js';
