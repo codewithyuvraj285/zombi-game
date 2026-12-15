@@ -87,7 +87,7 @@ export function fpsEquip() { const e = models[FPS_MODEL[state.cur]]; if (fpsOn()
 export function toggleFps() {
   if (!state.openOn || !state.foot) return;
   state.fps = !state.fps;
-  const b = document.getElementById('closeBtn'); if (b) b.classList.toggle('on', state.fps);
+  const b = document.getElementById('closeBtn'); if (b) { b.classList.toggle('on', state.fps); const label=b.querySelector('span'); if(label) label.textContent=state.fps?'NORMAL':'CLOSE'; b.setAttribute('aria-label',state.fps?'Return to normal view (V)':'Close view: first-person 3D shoot (V)'); b.title=state.fps?'Normal view (V)':'Close view (V)'; }
   if (state.fps) {
     state.fpsPitch = 0;
     if (!state.cur || state.WS[state.cur].melee) feed('CLOSE VIEW · EQUIP A GUN TO SEE IT IN 3D', 'pick');
