@@ -810,9 +810,9 @@ export function rpgStart() {
   applyInventory();
   state.rpgRoot.visible = true;
   guildVisible(true);
-  state.rpgNoZombies = true;
   state.story = null;
-  zHide();
+  if (activeId()) { state.rpgNoZombies = true; zHide(); }
+  else { state.rpgNoZombies = false; zReset(); }
   RT.trackerEl.style.display = 'block';
   paintTracker(true);
 
