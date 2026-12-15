@@ -215,3 +215,6 @@ body.open.foot #closeBtn{display:flex}
 body.foot.nearveh #closeBtn{display:none!important}
 @media(max-width:600px){#closeBtn{right:14px;bottom:202px}}
 body.fps #crosshair{--sp:7px}
+
+/* Keep the live radar visible even when the detailed dashboard is collapsed. */
+body.open:not(.hudfull) #radar{opacity:1!important;visibility:visible!important;pointer-events:none!important;transform:none!important;z-index:7}
