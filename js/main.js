@@ -116,5 +116,6 @@ bootWeather();
 bootInventory();
 bootHudMode();
 bootInteract();
+bootDungeon();
 bootRPG();
 bootBoot();
