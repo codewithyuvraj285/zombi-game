@@ -59,11 +59,11 @@ function roadside() {
         if (rnd() < .5) add('e' + (rnd() * 6 | 0), s + 6, side * 36, face, 1.7, 15);
         if (rnd() < .35) add(pick(['man', 'woman', 'boy', 'cow', 'barrel', 'hay']), s + 4, side * 12.5, R(0, 6.3), 1, 11.5);
       } else if (!village && n % 2 === 0) add(pick(['neem', 'neem', 'mango', 'palm']), s + R(-3, 3), side * R(15, 18), R(0, 6.3), R(.85, 1.15), 14);
+      if (n % 9 === 0) add('power', s + 3, side * 24, face, .9, 15);
+      if (n % 11 === 0) add('lamp', s + 2, side * 13.5, face, .9, 10);
     }
     if (n % 6 === 0) add('pole', s, -12, c.yaw, 1, 11);
     if (n % 5 === 0) add('post', s, 10.6, c.yaw, 1, 10);
-    if (n % 9 === 0) add('power', s + 3, side * 24, face, .9, 15);
-    if (n % 11 === 0) add('lamp', s + 2, side * 13.5, face, .9, 10);
   }
   for (const v of STOPS) add('temple', v.f * H.len + 110, 58, 0, 1, 30);
 }
