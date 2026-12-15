@@ -21,7 +21,7 @@ function pickKind(z){const q=state.story;if(!q){const roll=Math.random();return 
   return[k,alive<AT_ONCE[k]?Math.max(0,TOTAL[k]-q.dead[k]-alive):0]});
  let r=Math.random()*left.reduce((n,l)=>n+l[1],0);for(const [k,n] of left)if((r-=n)<0)return k;return null}
 export function died(z){state.kills++;if(state.story&&state.story.dead[z.kind]!=null)state.story.dead[z.kind]++}
-export function zSpawn(z){const kind=pickKind(z);if(!kind){z.state='gone';z.t=1;return}const f=focus();for(let i=0;i<12;i++){const a=R(0,6.28),d=R(34,70),x=f.x+Math.cos(a)*d,y=f.z+Math.sin(a)*d;if(!openHit(x,y,1)){Object.assign(z,{x,z:y,a:R(0,6.28),state:'walk',t:R(1,5),cool:0,down:0,kind,hp:KINDS[kind].hp,ph:R(0,6),s:kind==='brute'?2.65:kind==='senior'?2.5:R(1.72,1.95)});return}}z.state='gone';z.t=1}
+export function zSpawn(z){const kind=pickKind(z);if(!kind){z.state='gone';z.t=1;return}const f=focus();for(let i=0;i<12;i++){const a=R(0,6.28),d=state.inDungeon?R(4,9):R(34,70),x=f.x+Math.cos(a)*d,y=f.z+Math.sin(a)*d;if(!openHit(x,y,1)){Object.assign(z,{x,z:y,a:R(0,6.28),state:'walk',t:R(1,5),cool:0,down:0,kind,hp:KINDS[kind].hp,ph:R(0,6),s:kind==='brute'?2.65:kind==='senior'?2.5:R(1.72,1.95)});return}}z.state='gone';z.t=1}
 export function zReset(){state.zombies.length=0;for(let i=0;i<state.ZMAX;i++){const z={x:0,z:0};zSpawn(z);state.zombies.push(z)}for(const m of state.zMeshes)m.visible=true;zUpdate(0)}
 export function zHide(){hideDog();hideZombies();for(const m of state.zMeshes)m.visible=false}
 export function zUpdate(dt){const n=zCount(),f=focus(),driving=!state.foot,hull=driving&&state.HULL.get(state.ride);if(driving)state.ride.userData.yaw=state.yaw;hideDog();hideZombies();
