@@ -20,12 +20,14 @@ function builtinSource(g) {
   const src = rig(g, 3.2, BIPED, .3);
   let mat; src.traverse(o => { if (o.isMesh) mat = o.material });
   const senior = mat.clone(); senior.color.setHex(0xff7a6a);
-  return { src, clip: null, mat, senior, drop: 0, scale: 1, clips: null, weight: 2 };
+  const brute = mat.clone(); brute.color.setHex(0x9a5638); brute.roughness = .92;
+  return { src, clip: null, mat, senior, brute, drop: 0, scale: 1, clips: null, weight: 2 };
 }
 function variantSource(g, cfg) {
   const c = prepareCharacter(g, cfg);
   const senior = c.material.clone(); senior.color.multiply(new THREE.Color(1, .55, .5));
-  return { src: c.scene, clip: c.clips.idle, mat: c.material, senior, drop: c.offsetY, scale: c.scale, clips: c.clips, weight: c.weight };
+  const brute = c.material.clone(); brute.color.multiply(new THREE.Color(.58, .34, .22));
+  return { src: c.scene, clip: c.clips.idle, mat: c.material, senior, brute, drop: c.offsetY, scale: c.scale, clips: c.clips, weight: c.weight };
 }
 const ACTS = ['idle', 'walk', 'run', 'attack', 'death'];
 function makeSlot(S, i) {
@@ -101,8 +103,9 @@ export function poseZombie(z, i, dt) {
   const dead = z.state === 'down', chase = z.state === 'chase', run = chase && !z.attack;
   m.root.visible = true; m.blob.visible = !(dead && !m.acts); // the flat shadow would stand up with a falling body
   m.root.position.set(z.x, dead ? Math.min(.3, z.down) : 0, z.z);
-  m.root.scale.setScalar(SIZE); // every zombie is player-sized
-  const mat = z.kind === 'senior' ? m.senior : m.mat;
+  m.root.scale.setScalar(z.kind === 'brute' ? 1.55 : SIZE); // brute is a larger heavy variant
+  const mat = z.kind === 'brute' ? m.brute : z.kind === 'senior' ? m.senior : m.mat;
+  m.root.scale.setScalar(z.kind === 'brute' ? 1.55 : SIZE);
   for (const o of m.meshes) o.material = mat;
   if (m.acts) return poseActs(z, m, dt, dead, chase);
   if (dead) { m.root.rotation.set(-Math.min(1.55, z.down * 5), z.a, 0); return } // fall on its back
