@@ -167,9 +167,6 @@ h1:after{content:"SURVIVE THE OUTBREAK";display:block;margin-top:13px;font:800 9
 
 /* Phone held upright: the whole game is drawn rotated so it is always landscape */
 html.rot body{position:fixed;left:0;top:0;width:var(--gw);height:var(--gh);transform-origin:0 0;transform:translateX(var(--pw)) rotate(90deg);overflow:hidden}
-/* Near a vehicle on foot: show steering, accelerator and brake */
-body.foot.nearveh #controls{display:flex!important;justify-content:flex-end;gap:14px;z-index:8}
-body.foot.nearveh #horn{display:none}
-body.foot.nearveh #walk button,body.foot.nearveh #fireBtn,body.foot.nearveh #meleeBtn,body.foot.nearveh #reloadBtn{display:none!important}
+/* Vehicle controls stay hidden whenever the hero is on foot. */
 #act{z-index:15;font-size:15px;padding:14px 26px;bottom:calc(var(--vh,1vh)*34);box-shadow:0 0 0 3px #ffffff33,0 8px 24px #000b}
 body.foot.nearveh #act{animation:actPulse 1s infinite alternate}@keyframes actPulse{to{transform:translateX(-50%) scale(1.07)}}
