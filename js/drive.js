@@ -2,6 +2,7 @@
 import { state } from './state.js';
 import { blocked } from './physics.js';
 import { pose } from './animation.js';
+import { VEH_SCALE, CAR_K } from './models.js';
 
 const ramp=(a,on,dt,up,down)=>a+((on?1:0)-a)*(1-Math.exp(-(on?up:down)*dt));
 export function pedals(dt){state.gas=ramp(state.gas||0,state.keys.gas,dt,4,9);state.brk=ramp(state.brk||0,state.keys.brake,dt,7,12)}
@@ -12,9 +13,9 @@ export function tilt(veh,v,dt){const u=veh.userData,k=1-Math.exp(-6*dt),acc=(v-(
 export function levelOut(veh){veh.rotation.x=veh.rotation.z=0;veh.userData.lastV=0}
 
 // point beside a vehicle: side +1 right / -1 left, "out" units from its centre line
-function beside(v,side,out){const y=v.userData.yaw||0,fwd=v===state.player&&state.CFG.veh==='army'?3.5:0;
+function beside(v,side,out){const y=v.userData.yaw||0,fwd=v===state.player&&state.CFG.veh==='army'?3.5*VEH_SCALE:0;
  return{x:v.position.x-Math.sin(y)*fwd+Math.cos(y)*side*out,z:v.position.z-Math.cos(y)*fwd-Math.sin(y)*side*out}}
-const width=v=>v===state.car||(state.CFG.veh==='army')===(v===state.alt)?3.4:4.5;
+const width=v=>v===state.car?3.4*CAR_K:((state.CFG.veh==='army')===(v===state.alt)?3.4:4.5)*VEH_SCALE;
 
 export function boardIn(v,done){const y=v.userData.yaw||0,m=state.man.position,
  side=(m.x-v.position.x)*Math.cos(y)-(m.z-v.position.z)*Math.sin(y)<0?-1:1;

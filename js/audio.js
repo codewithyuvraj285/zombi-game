@@ -11,7 +11,7 @@ export function noiseBurst(dur,freq,q,gain,type){if(!state.ac||!state.sound)retu
 export function tone(f0,f1,dur,gain,type){if(!state.ac||!state.sound)return;const o=state.ac.createOscillator(),g=state.ac.createGain(),t=state.ac.currentTime;o.type=type||'sine';o.frequency.setValueAtTime(f0,t);o.frequency.exponentialRampToValueAtTime(Math.max(20,f1),t+dur);g.gain.setValueAtTime(gain,t);g.gain.exponentialRampToValueAtTime(.001,t+dur);o.connect(g);g.connect(state.ac.destination);o.start(t);o.stop(t+dur)}
 
 export function bootSfx() {
-state.sfx={pistol(){noiseBurst(.16,1900,.7,.5);tone(170,50,.12,.5)},pdw(){noiseBurst(.13,2300,.7,.42);tone(150,50,.1,.4)},rifle(){noiseBurst(.22,1300,.6,.65);tone(110,40,.16,.6)},
+state.sfx={pistol(){noiseBurst(.16,1900,.7,.5);tone(170,50,.12,.5)},pdw(){noiseBurst(.13,2300,.7,.42);tone(150,50,.1,.4)},rifle(){noiseBurst(.22,1300,.6,.65);tone(110,40,.16,.6)},deagle(){noiseBurst(.26,1000,.6,.8);tone(90,35,.2,.75)},
  knife(){noiseBurst(.14,4200,1.2,.3,'highpass')},stab(){noiseBurst(.1,500,1,.45);tone(120,60,.08,.4)},pick(){tone(520,880,.12,.18,'triangle')},heal(){tone(440,880,.18,.16,'triangle');setTimeout(()=>tone(660,1180,.2,.14,'triangle'),90)},
  reload(){noiseBurst(.05,2800,3,.3);setTimeout(()=>noiseBurst(.06,1800,3,.35),520)},empty(){noiseBurst(.03,3500,4,.25)},hit(){noiseBurst(.07,700,1.2,.3)}};
 }

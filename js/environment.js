@@ -66,10 +66,19 @@ state.hillMats=[0xa9bccb,0x7f9a93].map(c=>still(new THREE.MeshBasicMaterial({col
  for(let i=0;i<n;i++){const a=-620+i*1240/n,b=a+1240/n;v.push(a,-5,z,b,-5,z,b,hs[i+1],z,a,-5,z,b,hs[i+1],z,a,hs[i],z)}
  const geo=new THREE.BufferGeometry();geo.setAttribute('position',new THREE.Float32BufferAttribute(v,3));const m=new THREE.Mesh(geo,state.hillMats[k]);m.renderOrder=-1;m.frustumCulled=false;state.hills.add(m)});
 state.scene.add(state.hills);
+// Layered 3D mountain silhouettes give the horizon real depth instead of a flat backdrop.
+const mountainLayer=(z,top,count,material,seed)=>{let P=[];let seed0=seed;const rand=()=>{seed0=(Math.imul(seed0,1664525)+1013904223)>>>0;return seed0/4294967296};
+ for(let i=0;i<count;i++){const x=-600+rand()*1200,w=24+rand()*52,d=24+rand()*48,h=top*(.38+rand()*.62),peak=[x,h,z+(rand()-.5)*22],base=[ [x-w,-7,z-d],[x+w,-7,z-d],[x+w*.85,-7,z+d],[x-w*.85,-7,z+d] ];
+ for(let j=0;j<4;j++){const a=base[j],b=base[(j+1)%4];P.push(...a,...b,...peak)}
+ }
+ const geo=new THREE.BufferGeometry();geo.setAttribute('position',new THREE.Float32BufferAttribute(P,3));geo.computeVertexNormals();const mesh=new THREE.Mesh(geo,material);mesh.frustumCulled=false;mesh.renderOrder=-1;state.hills.add(mesh)};
+mountainLayer(-455,76,26,state.hillMats[0],941);mountainLayer(-525,112,22,state.hillMats[1],1731);mountainLayer(-635,148,18,state.hillMats[0],2881);
 state.roadTex=repeatTex(canvasTex(512,512,g=>{speck(g,512,512,'#85868a',['#6c6d72','#9c9da0','#7b7c80','#aaa8a2','#5f6065'],18000);
  for(let i=0;i<7;i++){g.fillStyle='rgba(35,35,38,.22)';g.fillRect(rn(20,440),rn(0,440),rn(20,60),rn(14,50))}
  g.fillStyle='rgba(30,30,34,.14)';for(const x of [95,175,335,415])g.fillRect(x-22,0,44,512);
  for(let i=0;i<26;i++)stroke(g,'rgba(25,24,24,.55)',rn(.8,2),rn(20,490),rn(0,420),14,12,8);
+ for(let i=0;i<34;i++){const x=rn(36,476),y=rn(0,512),r=rn(5,24);g.fillStyle=`rgba(24,25,27,${rn(.035,.12)})`;g.beginPath();g.ellipse(x,y,r,r*rn(.35,1.2),rn(0,3),0,Math.PI*2);g.fill()}
+ for(let i=0;i<14;i++){const x=rn(35,475),y=rn(0,512);stroke(g,'rgba(28,28,29,.45)',rn(.6,1.3),x,y,10,18,7)}
  g.fillStyle='#dedbcb';g.fillRect(17,0,9,512);g.fillRect(486,0,9,512);g.fillRect(251,40,10,230);
  for(let i=0;i<500;i++){g.fillStyle='rgba(110,111,115,.7)';g.fillRect([17,486,251][i%3]+rn(0,8),rn(0,512),rn(1,4),rn(1,5))}},state.tierName==='low'?1:2),1,44);
 state.soilTex=repeatTex(canvasTex(256,256,g=>{speck(g,256,256,'#9c6142',['#84492f','#b4744f','#96583a','#754630','#b8906e','#6f6c42'],4500,3);

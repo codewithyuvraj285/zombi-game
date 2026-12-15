@@ -28,6 +28,7 @@ state.WG={};
   gB(.007,.006,.06,0,.0,.06,0x1a1b1d),gB(.007,.026,.006,0,.012,.092,0x1a1b1d),gB(.008,.02,.006,0,.014,.05,0x3a3a3a,.3),
   gB(.012,.012,.012,0,.094,-.055,0x0b0b0b),gB(.006,.01,.01,0,.092,.115,0x0b0b0b)],[0,-.03,-.045]);
 }
+state.WG.deagle=state.WG.pistol; // third-person model reuses the pistol shape (the real 3D Desert Eagle is used in CLOSE view)
 state.WG.rifle=wGeo(arParts(.34,.575,'rifle'),[0,-.065,-.095]);
 state.WG.pdw=wGeo(arParts(.2,.385,'pdw'),[0,-.065,-.095]);
 { // curved red/black knife (own design)
@@ -43,10 +44,11 @@ state.WS={
  pistol:{name:'9MM PISTOL',grip:[0,-.03,-.045],key:1,mag:15,dmg:45,cd:.24,range:75,auto:false,give:30,box:30,max:150,kick:.8,rel:1.1,muz:[0,.064,.15],sup:[.032,-.02,-.02],hold:[-.09,1.40,.36]},
  pdw:{name:'COMPACT PDW',grip:[0,-.065,-.095],key:2,mag:30,dmg:34,cd:.085,range:90,auto:true,give:60,box:60,max:240,kick:.55,rel:1.5,muz:[0,.06,.43],sup:[0,.075,.2],hold:[-.12,1.36,.24]},
  rifle:{name:'ASSAULT RIFLE',grip:[0,-.065,-.095],key:3,mag:30,dmg:55,cd:.12,range:130,auto:true,give:60,box:60,max:240,kick:.8,rel:1.8,muz:[0,.06,.67],sup:[0,.075,.22],hold:[-.15,1.36,.235]},
- knife:{name:'RED FANG KNIFE',key:4,melee:true,dmg:60,cd:.5,range:4.2,hold:[-.2,1.18,.3]}
+ deagle:{name:'DESERT EAGLE',grip:[0,-.03,-.045],key:4,mag:7,dmg:95,cd:.42,range:95,auto:false,give:21,box:21,max:84,kick:1.7,rel:1.7,muz:[0,.064,.15],sup:[.032,-.02,-.02],hold:[-.09,1.40,.36]},
+ knife:{name:'RED FANG KNIFE',key:5,melee:true,dmg:60,cd:.5,range:4.2,hold:[-.2,1.18,.3]}
 };
-state.ORDER=['pistol','pdw','rifle','knife'];
-state.inv={pistol:null,pdw:null,rifle:null,knife:null};
+state.ORDER=['pistol','pdw','rifle','deagle','knife'];
+state.inv={pistol:null,pdw:null,rifle:null,deagle:null,knife:null};
 state.cur=null;
 state.reloadT=0;
 state.recoil=0;

@@ -4,7 +4,7 @@ import { equip } from './combat.js';
 import { feed, hudAmmo } from './hud.js';
 
 export function makeLoot(L){const root=new THREE.Group(),spin=new THREE.Group(),m=new THREE.Mesh(state.WG[L.type],state.gunMat);m.castShadow=false;
- const k=L.type==='ammo'?1.65:L.type==='pistol'?1.75:1.45;
+ const k=L.type==='ammo'?1.65:L.type==='pistol'||L.type==='deagle'?1.75:1.45;
  m.scale.setScalar(k);if(L.type!=='ammo')m.rotation.z=Math.PI/2;
  m.geometry.computeBoundingBox();
  const minY=m.geometry.boundingBox?m.geometry.boundingBox.min.y:0;
@@ -19,7 +19,7 @@ export function nearLoot(){if(!state.openOn||!state.foot)return null;let best=nu
 export function lootName(t){return t==='med'?'MEDICINE':t==='ammo'?'AMMO BOX':state.WS[t].name}
 export function lootHouse(){const o=nearLoot();if(!o||!state.running||state.paused)return false;const L=o.L,t=L.type;
  if(t==='med'){state.inv.med=true;state.med.visible=false;feed('GREEN MEDICINE ADDED TO BACKPACK','pick');state.sfx.pick();return true}
- if(t==='ammo'){let any=false;for(const k of ['pistol','pdw','rifle'])if(state.inv[k]){state.inv[k].res=Math.min(state.WS[k].max,state.inv[k].res+state.WS[k].box);any=true}
+ if(t==='ammo'){let any=false;for(const k of ['pistol','pdw','rifle','deagle'])if(state.inv[k]){state.inv[k].res=Math.min(state.WS[k].max,state.inv[k].res+state.WS[k].box);any=true}
   if(!any){feed('NEED A GUN FOR THIS AMMO','warn');return true}feed('AMMO RESUPPLIED','ammo')}
  else if(t==='knife'){state.inv.knife={};feed('RED FANG KNIFE ACQUIRED','pick');if(!state.cur)equip('knife')}
  else{const w=state.WS[t];if(state.inv[t]){state.inv[t].res=Math.min(w.max,state.inv[t].res+w.give);feed('+'+w.give+' RDS · '+w.name,'ammo')}else{state.inv[t]={mag:w.mag,res:w.give};feed(w.name+' ACQUIRED','pick');equip(t)}}

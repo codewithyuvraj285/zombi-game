@@ -1,4 +1,5 @@
 import { garageTick } from './garageIntro.js';
+import { VEH_SCALE } from './models.js';
 import { pedals, tilt } from './drive.js';
 import * as THREE from 'three';
 import { state } from './state.js';
@@ -57,7 +58,7 @@ export function updateOpen(dt){if(garageTick(dt))return;if(state.foot){state.spe
  state.speed=sp;
  state.steer=THREE.MathUtils.damp(state.steer,(state.keys.right?1:0)-(state.keys.left?1:0)||state.turn,5,dt);
  const v=state.speed*.45*dt,ny=state.yaw-state.steer*dt*1.3*Math.max(-1,Math.min(1,state.speed/18)),fx=-Math.sin(ny),fz=-Math.cos(ny),nx=state.player.position.x+fx*v,nz=state.player.position.z+fz*v;
- if([6,0,-6].some(d=>blocked(nx+fx*d,nz+fz*d,1.9,state.player))){state.speed=0}
+ if([6*VEH_SCALE,0,-6*VEH_SCALE].some(d=>blocked(nx+fx*d,nz+fz*d,1.9*VEH_SCALE,state.player))){state.speed=0}
  else{state.yaw=ny;state.player.position.x=nx;state.player.position.z=nz;state.player.rotation.y=Math.PI+state.yaw;state.okm+=Math.abs(v)/1000}
  tilt(state.player,state.speed*.45,dt);
  $('speed').textContent=Math.round(Math.abs(state.speed));$('distance').textContent=state.okm.toFixed(2)}
@@ -65,7 +66,7 @@ export function openFx(dt){const p=focus(),step=state.ride!==state.player?0:stat
  for(const w of state.player.children)if(w.userData.wheel)w.rotation.x+=step/.82;
  if(state.gi)state.garage.visible=true;track(state.gi?state.ride.position:focus());updateMarks(p);openStream();if(!state.gi&&state.running&&!state.paused&&!state.gameOver)zUpdate(dt);state.ground.position.set(p.x,-.18,p.z);state.grassTex.offset.set((p.x/12.5)%1,(-p.z/12.5)%1);
  state.hills.position.set(p.x,0,p.z);const sp=snapSun(p);state.sun.position.copy(state.sunOff).add(new THREE.Vector3(sp.x,sp.y,sp.z));state.sun.target.position.set(sp.x,sp.y,sp.z)}
-export function enterOpen(){buildOpenWorld();combatReset();lootSync();hudVitals();$('help').textContent='WASD MOVE · SHIFT RUN · E PICK UP / ENTER VEHICLE · CLICK / F FIRE · R RELOAD · Q KNIFE · 1-4 / WHEEL SWITCH WEAPON · DRAG TO AIM'}
+export function enterOpen(){buildOpenWorld();combatReset();lootSync();hudVitals();$('help').textContent='WASD MOVE · SHIFT RUN · E PICK UP / ENTER VEHICLE · CLICK / F FIRE · R RELOAD · Q KNIFE · 1-5 / WHEEL SWITCH WEAPON · V CLOSE 3D VIEW · DRAG TO AIM'}
 
 export function bootOpenWorld() {
 state.openOn=false;

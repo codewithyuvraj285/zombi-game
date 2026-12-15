@@ -4,6 +4,7 @@ import { horn } from './audio.js';
 import { cycle, equip, fire, stab, startReload } from './combat.js';
 import { togglePause } from './game.js';
 import { feed } from './hud.js';
+import { toggleFps } from './fps.js';
 import { lootHouse } from './loot.js';
 import { jump, toggleSeat } from './movement.js';
 
@@ -79,13 +80,15 @@ state.fb.addEventListener('pointerdown',e=>{e.preventDefault();state.fb.setPoint
 for(const n of ['pointerup','pointercancel','lostpointercapture'])state.fb.addEventListener(n,()=>{state.firing=false});
 $('meleeBtn').addEventListener('pointerdown',e=>{e.preventDefault();if(!state.inv.knife){feed('NO KNIFE YET · SEARCH THE HOUSES','warn');return}stab()});
 $('reloadBtn').addEventListener('pointerdown',e=>{e.preventDefault();startReload()});
+$('closeBtn').addEventListener('pointerdown',e=>{e.preventDefault();e.stopPropagation();toggleFps()});
 addEventListener('pointerdown',e=>{if(e.target===state.renderer.domElement&&state.openOn&&state.foot&&e.pointerType==='mouse'&&e.button===0){if(!state.cur)return;if(state.WS[state.cur].melee)stab();else{state.firing=true;fire()}}});
 addEventListener('pointerup',e=>{if(e.pointerType==='mouse')state.firing=false});
 addEventListener('keydown',e=>{if(state.home||!state.openOn||!state.foot)return;const k=e.key.toLowerCase();
  if(k==='f'){if(!e.repeat){state.firing=true}fire();e.preventDefault()}else if(e.repeat)return;
  if(k==='q'){if(state.inv.knife)stab();else feed('NO KNIFE YET','warn')}
  if(k==='r')startReload();
- if(k>='1'&&k<='4'){const w=state.ORDER[+k-1];if(state.inv[w])equip(w);else feed(state.WS[w].name+' NOT FOUND YET','warn')}},true);
+ if(k==='v'&&!e.repeat)toggleFps();
+ if(k>='1'&&k<='5'){const w=state.ORDER[+k-1];if(state.inv[w])equip(w);else feed(state.WS[w].name+' NOT FOUND YET','warn')}},true);
 addEventListener('keyup',e=>{if((e.key||'').toLowerCase()==='f')state.firing=false});
 addEventListener('wheel',e=>{if(state.openOn&&state.foot&&!state.home)cycle(e.deltaY>0?1:-1)},{passive:true});
 $('act').addEventListener('click',()=>{});

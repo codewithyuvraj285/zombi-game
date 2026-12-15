@@ -2,6 +2,8 @@ import { vw, vh, gx, gy } from './view.js';
 import * as THREE from 'three';
 import { state } from './state.js';
 import { openHit } from './physics.js';
+import { VEH_SCALE, CAR_K } from './models.js';
+import { fpsOn } from './fps.js';
 
 export function nextView(){state.view=(state.view+1)%state.VIEWS.length;state.orbit=0;document.getElementById('view').textContent=state.VIEWS[state.view][0].toUpperCase()}
 export function moveCamera(dt){
@@ -19,13 +21,18 @@ export function moveCamera(dt){
  state.camera.position.lerp(new THREE.Vector3(px+c[0]*cs+c[2]*sn,c[1],pz-c[0]*sn+c[2]*cs),k);
  state.aim.lerp(new THREE.Vector3(px+l[0]*cs+(state.orbit?0:l[2]*sn),l[1],pz+(state.orbit?0:l[2])),k);state.camera.lookAt(state.aim);
  const f=vw()<vh()?82:62;if(state.camera.fov!==f){state.camera.fov=f;state.camera.updateProjectionMatrix()}}
-export function footCamera(dt){const p=state.man.position,k=1-Math.exp(-9*dt),sn=Math.sin(state.orbit),cs=Math.cos(state.orbit),ty=2.9+p.y*.6,tx=p.x+cs*.8,tz=p.z-sn*.8;let d=7;
+export function footCamera(dt){if(fpsOn()){ // CLOSE view: camera sits at the hero's eyes and looks where you aim
+ const p=state.man.position,sn=Math.sin(state.orbit),cs=Math.cos(state.orbit),pf=state.fpsPitch||0,cp=Math.cos(pf),y=2.85+p.y;
+ state.camera.position.set(p.x,y,p.z);state.camera.lookAt(p.x-sn*cp,y+Math.sin(pf),p.z-cs*cp);
+ if(state.camera.fov!==72){state.camera.fov=72;state.camera.updateProjectionMatrix()}return}
+ const p=state.man.position,k=1-Math.exp(-9*dt),sn=Math.sin(state.orbit),cs=Math.cos(state.orbit),ty=2.9+p.y*.6,tx=p.x+cs*.8,tz=p.z-sn*.8;let d=7;
  const at=()=>[tx+sn*Math.cos(state.pitch)*d,tz+cs*Math.cos(state.pitch)*d];
  if(state.openOn)while(d>3&&openHit(...at(),.3))d-=.5; // do not let the camera enter walls or trunks
  const [x,z]=at();state.camera.position.lerp(new THREE.Vector3(x,ty+Math.sin(state.pitch)*d,z),k);state.aim.lerp(new THREE.Vector3(tx,ty,tz),k);state.camera.lookAt(state.aim);
  if(state.camera.fov!==62){state.camera.fov=62;state.camera.updateProjectionMatrix()}}
 export const spin=(x,z)=>[x*Math.cos(state.yaw)+z*Math.sin(state.yaw),-x*Math.sin(state.yaw)+z*Math.cos(state.yaw)];
 export function openCamera(dt){const P=state.ride.position,driver=false;let [,c,l]=state.VIEWS[state.view];if(state.view===0&&!driver)c=state.ride===state.player&&state.CFG.veh==='army'?[0,9,19]:[0,6,13],l=[0,1.5,-8];
+ {const S=1+((state.ride!==state.car?VEH_SCALE:CAR_K)-1)*.8;c=c.map(n=>n*S)} // bigger GLB vehicles need the camera further back
  if(state.drag===null)state.orbit=THREE.MathUtils.damp(state.orbit,0,3,dt);
  state.cab.visible=driver;state.player.visible=!driver;document.body.classList.toggle('cab',driver);
  const a=state.yaw+state.orbit,rot=(x,z)=>[x*Math.cos(a)+z*Math.sin(a),-x*Math.sin(a)+z*Math.cos(a)];
@@ -52,5 +59,5 @@ for(const n of ['pointerup','pointercancel'])state.cv.addEventListener(n,()=>sta
 
 export function bootFootCamera() {
 state.renderer.domElement.addEventListener('pointerdown',e=>state.lastY=gy(e));
-state.renderer.domElement.addEventListener('pointermove',e=>{if(state.drag!==null&&state.foot){state.pitch=Math.max(-.05,Math.min(.95,state.pitch+(gy(e)-state.lastY)*.004));state.lastY=gy(e)}});
+state.renderer.domElement.addEventListener('pointermove',e=>{if(state.drag!==null&&state.foot){const dy=gy(e)-state.lastY;if(fpsOn())state.fpsPitch=Math.max(-.9,Math.min(.9,(state.fpsPitch||0)-dy*.004));else state.pitch=Math.max(-.05,Math.min(.95,state.pitch+dy*.004));state.lastY=gy(e)}});
 }

@@ -62,6 +62,8 @@ function roadside() {
     }
     if (n % 6 === 0) add('pole', s, -12, c.yaw, 1, 11);
     if (n % 5 === 0) add('post', s, 10.6, c.yaw, 1, 10);
+    if (n % 9 === 0) add('power', s + 3, side * 24, face, .9, 15);
+    if (n % 11 === 0) add('lamp', s + 2, side * 13.5, face, .9, 10);
   }
   for (const v of STOPS) add('temple', v.f * H.len + 110, 58, 0, 1, 30);
 }
@@ -76,9 +78,9 @@ export function chunkItems(i, j) {
       if (gap(x, z) >= clear && !items.some(h => h.p[0] === 'e' && h.p.length === 2 && Math.hypot(h.x - x, h.z - z) < 10)) items.push({ p, x, z, ry, sc, r });
     }
   };
-  if (forest) { any(14, ['pine', 'pine', 'neem'], .75, 1.35, 24); any(4, ['rock'], .5, 1.5, 22); any(8, ['bush'], .7, 1.3, 13) }
-  else { any(3, ['neem', 'palm', 'mango'], .9, 1.2, 24); any(4, ['hay', 'cow', 'buffalo'], 1, 1, 22); any(4, ['fence'], 1, 1, 22) }
-  any(110, ['grass'], .6, 1.2, 14);
+  if (forest) { any(16, ['pine', 'pine', 'neem'], .75, 1.35, 24); any(5, ['rock'], .5, 1.5, 22); any(10, ['bush'], .7, 1.3, 13); any(3, ['dead'], .7, 1.2, 19); any(2, ['rubble'], .8, 1.3, 17) }
+  else { any(4, ['neem', 'palm', 'mango'], .9, 1.2, 24); any(4, ['hay', 'cow', 'buffalo'], 1, 1, 22); any(5, ['fence'], 1, 1, 22); any(2, ['ruin'], .8, 1.05, 28); any(3, ['rubble'], .8, 1.3, 17); any(2, ['wreck'], .8, 1.1, 27); any(2, ['barrier'], .8, 1.1, 18) }
+  any(1, ['lamp'], .8, 1.1, 24); any(1, ['power'], .85, 1.1, 24); any(110, ['grass'], .6, 1.2, 14);
   const o = H.pts[0];
   for (let k = items.length - 1; k >= 0; k--) if (Math.hypot(items[k].x - o.x, items[k].z - o.z) < 34) items.splice(k, 1);
   placeLoot(i, j, items);

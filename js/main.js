@@ -31,11 +31,12 @@ import { bootTraffic as traffic_bootTraffic } from './traffic.js';
 import { bootHelpers as utils_bootHelpers } from './utils.js';
 import { bootPickup as vehicles_bootPickup, bootPlayerTruck as vehicles_bootPlayerTruck, bootTrafficModels as vehicles_bootTrafficModels, bootTruckLights as vehicles_bootTruckLights } from './vehicles.js';
 import { bootWeaponModels as weapons_bootWeaponModels } from './weapons.js';
+import { bootFps, fpsFrame, fpsRender } from './fps.js';
 import { bootOpenHouses as world_bootOpenHouses, bootPrototypes as world_bootPrototypes, bootStreaming as world_bootStreaming, updateStream } from './world.js';
 import { bootZombies as zombieAI_bootZombies } from './zombieAI.js';
 
 export function animate(now){requestAnimationFrame(animate);const el=now-state.last;if(el<1000/state.Q.fps-3)return;const dt=Math.min(el/1000,.1);state.last=now;state.frame++;
- update(dt);fx(dt);walk(dt);updateWeather(dt);moveCamera(dt);garageCamera();state.sky.position.copy(state.camera.position);if(state.cab.visible){updateCab(dt);if(state.openOn){const o=spin(0,-5);state.cab.rotation.y=state.yaw;state.cab.position.x=state.player.position.x+o[0];state.cab.position.z=state.player.position.z+o[1]}}drawMirrors();state.renderer.render(state.scene,state.camera);adapt(el/1000)}
+ update(dt);fx(dt);walk(dt);updateWeather(dt);moveCamera(dt);garageCamera();state.sky.position.copy(state.camera.position);if(state.cab.visible){updateCab(dt);if(state.openOn){const o=spin(0,-5);state.cab.rotation.y=state.yaw;state.cab.position.x=state.player.position.x+o[0];state.cab.position.z=state.player.position.z+o[1]}}drawMirrors();fpsFrame(dt);state.renderer.render(state.scene,state.camera);fpsRender();adapt(el/1000)}
 
 function bootBoot() {
 loadAvatar();
@@ -102,6 +103,7 @@ audio_bootSfx();
 loot_bootLoot();
 combat_bootCombat();
 hud_bootCombatHud();
+bootFps();
 controls_bootCombatInput();
 bootWeather();
 bootInventory();

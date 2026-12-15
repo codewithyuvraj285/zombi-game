@@ -1,4 +1,5 @@
 import * as THREE from 'three';
+import { fpsOn } from './fps.js';
 import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
 import { state } from './state.js';
 import { canvasTex } from './utils.js';
@@ -12,6 +13,13 @@ const ALIAS={RightArm:'upperarm_r',RightForeArm:'lowerarm_r',RightHand:'hand_r',
  LeftUpLeg:'upperleg_l',LeftLeg:'lowerleg_l',LeftFoot:'foot_l',LeftBall:'ball_l',RightUpLeg:'upperleg_r',RightLeg:'lowerleg_r',RightFoot:'foot_r',RightBall:'ball_r',
  Hips:'hip',Spine:'spine_01',Head:'head',HeadEnd:'head_end'};
 const UE={LeftUpLeg:'thigh_l',LeftLeg:'calf_l',RightUpLeg:'thigh_r',RightLeg:'calf_r',Hips:'pelvis',HeadEnd:'head_leaf'};
+// lowest world-space Y of every skinned vertex in the current pose (falls back to plain geometry for static meshes)
+function posedMinY(root){
+ root.updateMatrixWorld(true);const v=new THREE.Vector3();let min=Infinity;
+ root.traverse(o=>{if(!o.isMesh||!o.geometry)return;const P=o.geometry.attributes.position;if(!P)return;
+  if(o.isSkinnedMesh&&o.skeleton){o.skeleton.update();for(let i=0;i<P.count;i++){v.fromBufferAttribute(P,i);o.boneTransform(i,v);v.applyMatrix4(o.matrixWorld);if(v.y<min)min=v.y}}
+  else for(let i=0;i<P.count;i++){v.fromBufferAttribute(P,i).applyMatrix4(o.matrixWorld);if(v.y<min)min=v.y}});
+ return min}
 export function setupAvatar(g){const sc=g.scene,B=state.bones,V=()=>new state.V3();
  sc.traverse(o=>{if(o.isBone)for(const k in ALIAS)if(o.name===(UE[k]||ALIAS[k])||new RegExp('walking_'+ALIAS[k]+'_\\d+$').test(o.name))B[k]=o;
   if(o.isMesh){o.frustumCulled=false;o.castShadow=true;
@@ -40,8 +48,10 @@ export function setupAvatar(g){const sc=g.scene,B=state.bones,V=()=>new state.V3
  // Snap the complete skinned model's lowest point to the character origin.
  // This also accounts for imported GLB pivots that are not at the soles.
  sc.updateMatrixWorld(true);
- const floorBox = new THREE.Box3().setFromObject(sc);
- if (Number.isFinite(floorBox.min.y)) sc.position.y -= floorBox.min.y;
+ // Box3.setFromObject() reads the un-posed bind pose of skinned meshes, so shoes ended up below the floor.
+ // Measure the real skinned vertices in the idle pose instead and rest the soles just above the floor.
+ const floorY = posedMinY(sc);
+ if (Number.isFinite(floorY)) sc.position.y -= floorY - .018;
  state.adjust=['Head','Spine','LeftUpLeg','LeftLeg','RightUpLeg','RightLeg','LeftArm','LeftForeArm','LeftHand','RightArm','RightForeArm','RightHand'].map(n=>({b:B[n],q:B[n].quaternion.clone()}));
  state.runW=state.airW=0;state.avatar=sc;state.pivot=new THREE.Group();state.pivot.add(sc);state.man.add(state.pivot);state.crawlW=state.crawlT=0;state.body.visible=false}
 // rotate a bone about the character's left-right axis, whatever its local axes are
@@ -56,7 +66,7 @@ export function solveArm(side,target,pole){const up=state.bones[side+'Arm'],fo=s
  state._pp.copy(pole).addScaledVector(state._dir,-pole.dot(state._dir)).normalize();state._E.copy(state._S).addScaledVector(state._dir,x).addScaledVector(state._pp,h);state._T.copy(state._S).addScaledVector(state._dir,d);
  aimBone(up,fo,state._E);aimBone(fo,ha,state._T)}
 export function setCurl(on,amt=1){if(on===false&&!state.curled)return;for(const b of state.curlBones){if(on){state.curlQ.setFromAxisAngle(state.curlAxis,b.userData.curl*amt*(b.name.startsWith('Left')?1:1));b.quaternion.copy(b.userData.bq).multiply(state.curlQ)}else b.quaternion.copy(b.userData.bq)}state.curled=!!on}
-export function updateHold(dt,move,fast){const w=state.cur&&state.WS[state.cur];const show=!!w&&state.foot&&state.openOn&&state.man.visible&&!(state.crawlW>.2);state.hold.visible=show;if(!show){if(state.curled)setCurl(false);return}
+export function updateHold(dt,move,fast){const w=state.cur&&state.WS[state.cur];const show=!!w&&state.foot&&state.openOn&&state.man.visible&&!(state.crawlW>.2)&&!fpsOn();state.hold.visible=show;if(!show){if(state.curled)setCurl(false);return}
  state.bobT+=dt*(move?(fast?12:7.5):1.6);const bob=move?Math.sin(state.bobT)*(fast?.016:.008):Math.sin(state.bobT)*.003;
  let [x,y,z]=w.hold,rx=0,ry=0,rz=0;
  if(fast){y-=.05;rx+=.22;x+=.03}
@@ -93,7 +103,7 @@ export function pose(move,fast,dt){if(!state.avatar)return;
  }
  if(state.hold.visible){const w=state.WS[state.cur];state.man.updateMatrixWorld(true);
   state.heldMesh.geometry=state.WG[state.cur];
-  const weaponScale=state.cur==='pistol'?1.35:state.cur==='knife'?1.25:1.15;
+  const weaponScale=state.cur==='pistol'?1.35:state.cur==='deagle'?1.6:state.cur==='knife'?1.25:1.15;
   state.heldMesh.scale.setScalar(weaponScale);
   state.pole.set(-.5,-.9,-.35).applyQuaternion(state.man.quaternion);
   state.hold.localToWorld(state.gripW.set(0,0,0));solveArm('Right',state.gripW,state.pole);

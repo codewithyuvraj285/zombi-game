@@ -105,3 +105,17 @@ This is a single-player game. Sharing the link gives each friend their own separ
 ## v9 changes
 - Game is always landscape: Android locks the screen on START; anywhere else (iPhone, in-app browsers, artifact) a phone held upright draws the whole game rotated
 - Walking up to a vehicle shows steering, accelerator and brake; tapping one gets you in
+
+
+## Premium environment update (v0.2.0)
+
+This update expands the streamed open-world environment while preserving the existing player, zombie AI, GMC/army vehicles, combat, controls and map flow.
+
+- Added layered 3D mountain silhouettes to give the horizon depth in open-world mode.
+- Added abandoned-world props: wrecked cars, broken concrete barriers, damaged street lamps, utility poles, rubble piles, dead trees and ruined structures.
+- Increased forest and rural-scene variation with additional vegetation, debris and roadside infrastructure.
+- Added weathered asphalt detail including tar patches, wear marks and fine cracks.
+- Kept the new props instanced through the existing chunk-streaming system to limit draw-call growth.
+
+### Validation
+All JavaScript modules pass Node syntax checks. A Vite production build was not run in this environment because the project dependencies (including Three.js and Vite) are not installed and package installation could not complete. Run `npm install` followed by `npm run build` before deployment.

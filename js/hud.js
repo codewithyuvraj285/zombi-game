@@ -63,7 +63,7 @@ export function combatTick(dt){const active=state.openOn&&state.running&&!state.
 export function refreshArsenal(){hudAmmo()}
 
 export function bootCombatHud() {
-state.SVG={pistol:'<path d="M6 8h64v11H48l-3 6h-5l5 17H29L20 25H6z"/>',pdw:'<path d="M4 17h12v12H4zM16 15h26v11H16zM42 17h32v7H42zM74 19h18v3H74zM30 26h8l-3 14h-8zM20 26h7l-2 11h-6z"/>',
+state.SVG={pistol:'<path d="M6 8h64v11H48l-3 6h-5l5 17H29L20 25H6z"/>',deagle:'<path d="M3 6h76v13H52l-3 7h-6l5 16H29L20 26H3z"/>',pdw:'<path d="M4 17h12v12H4zM16 15h26v11H16zM42 17h32v7H42zM74 19h18v3H74zM30 26h8l-3 14h-8zM20 26h7l-2 11h-6z"/>',
  rifle:'<path d="M2 15h14v13H2zM16 14h30v11H16zM46 16h34v8H46zM80 18h17v4H80zM33 25h8l-3 14h-8zM22 25h7l-2 11h-6z"/>',knife:'<path d="M4 22h24v8H4zM28 19h6l56-9c5 7-3 20-18 23-10 2-28-1-44-8z"/>'};
 state.cmpEls=[];
 (function buildHud(){const wb=$('wbar');if(!wb)return;let h='<div id="ammoBox"><small id="wname">UNARMED</small><div class="am"><b id="mag">--</b><span id="res"></span></div><em id="rtxt"></em></div><div id="slots">';

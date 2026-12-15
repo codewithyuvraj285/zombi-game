@@ -60,7 +60,7 @@ export function placeLoot(ci,cj,items){let n=0;for(const it of items){if(!/^e\d$
  let s=(Math.imul(ci,73856093)^Math.imul(cj,19349663)^Math.imul(k+1,83492791))>>>0;const r=()=>{s=(s+0x6D2B79F5)|0;let t=Math.imul(s^s>>>15,1|s);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296};
  const near=Math.hypot(it.x,it.z+32)<110,c=Math.cos(it.ry),sn=Math.sin(it.ry),S=it.sc,at=(lx,ly,lz)=>({x:it.x+(lx*c+lz*sn)*S,y:ly*S,z:it.z+(-lx*sn+lz*c)*S});
  const id=ci+','+cj+':'+k,list=[];let type;const u=r(),w=r();
- if(near)type=['rifle','pistol','pdw','rifle','knife'][k%5];else if(u<.8)type=w<.32?'pistol':w<.56?'pdw':w<.82?'rifle':'knife';else type='ammo';
+ if(near)type=['rifle','pistol','pdw','deagle','knife'][k%5];else if(u<.8)type=w<.26?'pistol':w<.46?'pdw':w<.6?'deagle':w<.84?'rifle':'knife';else type='ammo';
  list.push({id:id+'a',type,...at(-1.55,.82+.62/S*1.0,-1.55)});
  if(near||r()<.45)list.push({id:id+'b',type:'ammo',...at(-1.4,.1+.4/S,1.9)});
  it.loot=list}}
@@ -190,6 +190,14 @@ person('boy',0x2f6fb5,0x26304a);
 {const a=[];PC(a,.32,.38,4,8,0,.34,0,0x5e452f,0,Math.PI/2);for(const z of [-2.01,2.01])PC(a,.24,.24,.03,8,0,.34,z,0xc4a070,0,Math.PI/2);PC(a,.07,.11,.9,5,.3,.7,.6,0x5e452f,0,0,-.8);proto('log',50,[[a,state.kitMat,true]],null,{range:160})}
 {const a=[];for(const [x,z,c] of [[0,0,0x7a3b24],[.75,.2,0x2f4f5c]]){PC(a,.34,.34,1,10,x,.5,z,c);for(const y of [.25,.75])PC(a,.36,.36,.06,10,x,y,z,0x3a2a22)}proto('barrel',30,[[a,state.kitMat,true]],null,{range:130})}
 {const a=[];PB(a,.16,.9,.16,0,.45,0,0xe8e4d8);PB(a,.18,.18,.18,0,.86,0,0xc4241c);proto('post',90,[[a,state.kitMat]],null,{range:150})}
+// Premium open-world set dressing: wrecks, broken infrastructure and abandoned-village debris.
+{const a=[];PB(a,4.8,.72,2.15,0,.82,0,0x343638);PB(a,2.55,1.05,1.82,-.25,1.63,0,0x4a4d4c);PB(a,1.8,.68,.12,-.25,1.7,-.94,0x18272b);PB(a,1.8,.68,.12,-.25,1.7,.94,0x18272b);PB(a,.72,.12,2.2,1.95,1.05,0,0x5b241c);for(const x of [-1.55,1.45])for(const z of [-1.02,1.02]){PC(a,.48,.48,.28,10,x,.48,z,0x17191b,0,Math.PI/2);PC(a,.23,.23,.3,10,x,.48,z,0x77736a,0,Math.PI/2)}PB(a,1.2,.12,1.8,-.1,2.22,0,0x25292b);proto('wreck',18,[[a,state.kitMat,true]],null,{range:175})}
+{const a=[];PB(a,5,.9,.65,0,.45,0,0x8a8980);PB(a,4.2,.12,.72,0,.95,0,0xb6b1a3);for(let x=-1.8;x<=1.81;x+=.9)PB(a,.35,.9,.68,x,.45,0,(Math.round(x*10)%2)?0xc33b2c:0xe5dfca);proto('barrier',45,[[a,state.kitMat,true]],null,{range:150})}
+{const a=[];PC(a,.13,.16,8.5,8,0,4.25,0,0x4a4134);PC(a,.19,.22,.35,8,0,8.35,0,0x393b3c);PB(a,1.5,.12,.16,.65,8.15,0,0x4a4134);PB(a,.8,.1,.55,1.2,8.05,0,0x5a5041);PB(a,.38,.18,.48,1.2,7.95,0,0xffd69a);proto('lamp',30,[[a,state.kitMat]],null,{range:190})}
+{const a=[];PC(a,.16,.18,10,8,0,5,0,0x584b39);PB(a,3.2,.18,.22,0,9.7,0,0x554a3b);for(const x of [-1.1,0,1.1]){PC(a,.09,.11,.45,6,x,9.95,0,0x77715f);PC(a,.025,.03,1.1,5,x,9.6,0,0x333b3b)}proto('power',24,[[a,state.kitMat,true]],null,{range:210})}
+{const a=[];for(let i=0;i<7;i++){const x=(i%3-1)*.7,z=(i/3|0)*.55;const g=new THREE.IcosahedronGeometry(.45+((i*7)%4)*.12,0);g.scale(1.1,.7,.9);g.rotateY(i*.73);g.translate(x,.22,z);a.push(paintGeo(g,[0x77756c,0x625f58,0x9a9282,0x514f4b][i%4]))}proto('rubble',90,[[a,state.kitMat,true]],null,{range:150})}
+{const a=[];PC(a,.34,.42,5.5,7,0,2.75,0,0x514538);for(const x of [-1,1]){PC(a,.13,.16,2.5,5,x,4.3,0,0x514538,0,0,x*.55);PC(a,.1,.12,2.1,5,x*1.35,5.1,0,0x514538,0,0,-x*.8)}proto('dead',42,[[a,state.kitMat,true]],null,{range:180})}
+{const a=[];PB(a,5,.25,6,0,.15,0,0x77756e);PB(a,.25,3.2,6,-2.35,1.7,0,0x6e6b63);PB(a,.25,2.2,6,2.35,1.2,0,0x77736a);PB(a,5,.25,1.2,0,3.3,-2.4,0x625d54);PB(a,2.8,.2,1.4,-1.2,3.6,.2,0x514d46);PB(a,.8,1.8,.18,1.8,1,3.05,0x292b2b);proto('ruin',16,[[a,state.kitMat,true]],null,{range:180})}
 }
 
 export function bootStreaming() {

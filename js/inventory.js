@@ -7,11 +7,11 @@ import { release } from './controls.js';
 import { QUOTA, VILLAGES } from './story.js';
 
 const $ = id => document.getElementById(id);
-const WEIGHT = { pistol: 1.2, pdw: 2.6, rifle: 3.8, knife: .4 }, CAP = 40, CELLS = 15;
-const AMMO_NAME = { pistol: '9MM ROUNDS', pdw: 'PDW ROUNDS', rifle: '5.56 ROUNDS' };
+const WEIGHT = { pistol: 1.2, pdw: 2.6, rifle: 3.8, deagle: 1.9, knife: .4 }, CAP = 40, CELLS = 15;
+const AMMO_NAME = { pistol: '9MM ROUNDS', pdw: 'PDW ROUNDS', rifle: '5.56 ROUNDS', deagle: '.50 AE ROUNDS' };
 let sel = null;
 
-const guns = () => ['pistol', 'pdw', 'rifle'].filter(k => state.inv[k]);
+const guns = () => ['pistol', 'pdw', 'rifle', 'deagle'].filter(k => state.inv[k]);
 function items() {
   const l = [];
   for (const k of state.ORDER) if (state.inv[k]) l.push({ id: 'w:' + k, kind: 'weapon', k });
