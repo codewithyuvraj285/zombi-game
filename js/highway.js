@@ -71,15 +71,42 @@ function roadside() {
 export function chunkItems(i, j) {
   const OC = state.OC, x0 = i * OC, z0 = j * OC, items = (chunks.get(key(i, j)) || []).map(it => ({ ...it }));
   state.seed = (Math.imul(i, 73856093) ^ Math.imul(j, 19349663)) | 0;
-  const forest = rnd() < .5;
+  // Stable biome bands keep adjacent chunks visually coherent and deterministic.
+  const biomeNoise = Math.sin(i * .31 + j * .17) * .48 + Math.cos(j * .27 - i * .11) * .42;
+  const biome = biomeNoise > .48 ? 'mountain' : biomeNoise < -.28 ? 'wetland' : rnd() < .56 ? 'forest' : 'plains';
   const any = (n, list, a, b, clear) => {
     for (let k = 0; k < n; k++) {
       const x = x0 + R(0, OC), z = z0 + R(0, OC), p = pick(list), ry = R(0, 6.3), sc = R(a, b), r = rnd();
       if (gap(x, z) >= clear && !items.some(h => h.p[0] === 'e' && h.p.length === 2 && Math.hypot(h.x - x, h.z - z) < 10)) items.push({ p, x, z, ry, sc, r });
     }
   };
-  if (forest) { any(16, ['pine', 'pine', 'neem'], .75, 1.35, 24); any(5, ['rock'], .5, 1.5, 22); any(10, ['bush'], .7, 1.3, 13); any(3, ['dead'], .7, 1.2, 19); any(2, ['rubble'], .8, 1.3, 17) }
-  else { any(4, ['neem', 'palm', 'mango'], .9, 1.2, 24); any(4, ['hay', 'cow', 'buffalo'], 1, 1, 22); any(5, ['fence'], 1, 1, 22); any(2, ['ruin'], .8, 1.05, 28); any(3, ['rubble'], .8, 1.3, 17); any(2, ['wreck'], .8, 1.1, 27); any(2, ['barrier'], .8, 1.1, 18) }
+  if (biome === 'mountain') {
+    // Existing low-poly mound meshes create distant ridgelines at low render cost.
+    any(3, ['mound'], 1.45, 2.65, 38);
+    any(8, ['rock', 'rock', 'rubble'], .8, 1.9, 20);
+    any(9, ['pine', 'pine', 'dead'], .85, 1.45, 18);
+    any(4, ['log', 'bush'], .8, 1.3, 14);
+  } else if (biome === 'forest') {
+    any(21, ['pine', 'pine', 'neem'], .75, 1.45, 21);
+    any(7, ['rock'], .5, 1.5, 19);
+    any(13, ['bush'], .7, 1.3, 12);
+    any(4, ['dead', 'log'], .7, 1.2, 17);
+    any(2, ['rubble'], .8, 1.3, 17);
+  } else if (biome === 'wetland') {
+    any(5, ['pond'], 1.7, 2.6, 30);
+    any(8, ['palm', 'neem'], .85, 1.25, 22);
+    any(7, ['bush'], .8, 1.35, 12);
+    any(4, ['rock', 'log'], .7, 1.2, 18);
+    any(3, ['ruin'], .8, 1.05, 28);
+  } else {
+    any(5, ['neem', 'palm', 'mango'], .9, 1.2, 24);
+    any(4, ['hay', 'cow', 'buffalo'], 1, 1, 22);
+    any(5, ['fence'], 1, 1, 22);
+    any(2, ['ruin'], .8, 1.05, 28);
+    any(3, ['rubble'], .8, 1.3, 17);
+    any(2, ['wreck'], .8, 1.1, 27);
+    any(2, ['barrier'], .8, 1.1, 18);
+  }
   any(1, ['lamp'], .8, 1.1, 24); any(1, ['power'], .85, 1.1, 24); any(110, ['grass'], .6, 1.2, 14);
   const o = H.pts[0];
   for (let k = items.length - 1; k >= 0; k--) if (Math.hypot(items[k].x - o.x, items[k].z - o.z) < 34) items.splice(k, 1);
