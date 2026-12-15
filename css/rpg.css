@@ -1,0 +1,176 @@
+/* RPG layer: mission tracker, interaction prompt, guild board and home progress.
+   Loaded after the base HUD styles so it can reuse the glass/gold theme. */
+
+body.rpgmodal #hud2,body.rpgmodal #controls{opacity:.25;pointer-events:none}
+
+/* ---------------------------------------------------------- mission tracker */
+#rpgTracker{
+  display:none;position:fixed;z-index:6;
+  left:calc(14px + env(safe-area-inset-left,0px));top:calc(env(safe-area-inset-top,0px) + 150px);
+  width:262px;max-width:calc(100vw - 28px);padding:11px 13px 12px;border-radius:12px;
+  color:#efe8d8;font-family:"Bahnschrift","DIN Alternate","Roboto Condensed",system-ui,sans-serif;
+  background:linear-gradient(150deg,rgba(30,40,38,.82),rgba(8,13,15,.86));
+  border:1px solid rgba(220,195,145,.34);
+  box-shadow:0 14px 38px rgba(0,0,0,.45),inset 0 1px rgba(255,255,255,.12);
+  -webkit-backdrop-filter:blur(12px) saturate(125%);backdrop-filter:blur(12px) saturate(125%);
+  pointer-events:none;text-transform:uppercase;
+}
+#rpgTracker .rt-top{display:flex;align-items:center;gap:6px;margin-bottom:5px}
+#rpgTracker .rt-tag{font-size:9px;letter-spacing:2.4px;color:#d8ad68;font-weight:800;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+#rpgTracker .rt-name{display:block;font-size:15px;line-height:1.15;letter-spacing:1.2px;color:#fff8eb;text-shadow:0 1px 8px #000}
+#rpgTracker .rt-obj{margin-top:4px;font-size:10.5px;letter-spacing:.7px;color:#d8d2c2;text-transform:none}
+#rpgTracker .rt-bar{height:5px;margin:7px 0 0;background:#05090a;border:1px solid rgba(255,255,255,.18);border-radius:3px;overflow:hidden}
+#rpgTracker .rt-bar i{display:block;height:100%;background:linear-gradient(90deg,#9b7540,#e6c07c);transition:width .3s ease}
+#rpgTracker .rt-hint{margin-top:6px;font-size:9.5px;letter-spacing:.4px;line-height:1.35;color:#9fb0a6;text-transform:none}
+body.home #rpgTracker{display:none!important}
+
+/* -------------------------------------------------------------- interaction */
+#rpgPrompt{
+  display:none;position:fixed;z-index:16;left:50%;bottom:calc(118px + env(safe-area-inset-bottom,0px));
+  transform:translateX(-50%);align-items:center;gap:9px;padding:10px 18px;border-radius:26px;
+  border:2px solid #f7dfa9;color:#1c150a;font:800 14px "Bahnschrift","DIN Alternate",Arial,sans-serif;
+  letter-spacing:1.2px;text-transform:uppercase;white-space:nowrap;cursor:pointer;touch-action:manipulation;
+  background:linear-gradient(145deg,#f0c887,#c08b3f);
+  box-shadow:0 0 0 3px rgba(255,255,255,.18),0 10px 28px rgba(0,0,0,.55);
+}
+#rpgPrompt b{display:grid;place-items:center;width:24px;height:24px;border-radius:50%;background:#1c150a;color:#ffe6b0;font-size:13px}
+#rpgPrompt:active{transform:translateX(-50%) scale(.96)}
+@media (max-width:640px){#rpgPrompt{font-size:12px;padding:9px 14px;bottom:calc(150px + env(safe-area-inset-bottom,0px))}}
+
+/* -------------------------------------------------------------------- toasts */
+#rpgToast{
+  position:fixed;z-index:18;left:50%;top:calc(env(safe-area-inset-top,0px) + 78px);
+  transform:translateX(-50%);display:flex;flex-direction:column;align-items:center;gap:7px;
+  pointer-events:none;max-width:min(92vw,520px);text-align:center;
+}
+#rpgToast .rtoast{
+  padding:8px 16px;border-radius:8px;font:800 11px "Bahnschrift","DIN Alternate",Arial,sans-serif;
+  letter-spacing:1.6px;text-transform:uppercase;color:#fff8eb;
+  background:linear-gradient(145deg,rgba(40,52,50,.92),rgba(10,16,17,.94));
+  border:1px solid rgba(220,195,145,.36);box-shadow:0 10px 26px rgba(0,0,0,.5);
+  animation:rtoastIn .22s ease both;
+}
+#rpgToast .rtoast.good{border-color:rgba(111,220,140,.6);color:#d8ffe0}
+#rpgToast .rtoast.danger{border-color:rgba(232,96,76,.65);color:#ffd9d2}
+#rpgToast .rtoast.info{border-color:rgba(111,186,220,.55);color:#d5efff}
+#rpgToast .rtoast.out{opacity:0;transform:translateY(-6px);transition:opacity .35s ease,transform .35s ease}
+@keyframes rtoastIn{from{opacity:0;transform:translateY(-8px)}to{opacity:1;transform:none}}
+
+/* --------------------------------------------------------------- guild board */
+#guild{
+  display:none;position:fixed;z-index:54;inset:0;align-items:center;justify-content:center;
+  padding:16px;background:rgba(2,6,7,.66);
+  -webkit-backdrop-filter:blur(9px);backdrop-filter:blur(9px);
+  font-family:"Bahnschrift","DIN Alternate","Roboto Condensed",system-ui,sans-serif;color:#efe8d8;
+}
+body.rpgmodal #guild{display:flex}
+.guild-panel{
+  width:min(980px,100%);max-height:min(92vh,860px);display:flex;flex-direction:column;
+  border-radius:18px;overflow:hidden;
+  background:linear-gradient(160deg,rgba(34,48,42,.97),rgba(7,12,13,.98));
+  border:1px solid rgba(220,195,145,.42);
+  box-shadow:0 34px 90px rgba(0,0,0,.68),inset 0 1px rgba(255,255,255,.14);
+}
+.ghead{display:flex;align-items:center;gap:14px;padding:15px 18px;border-bottom:1px solid rgba(220,195,145,.22);background:linear-gradient(180deg,rgba(46,64,52,.75),rgba(18,26,24,.4))}
+.gmark{display:grid;place-items:center;width:44px;height:44px;border-radius:11px;flex:0 0 auto;font-size:22px;color:#241a0a;background:linear-gradient(145deg,#f0c887,#bd8a3f);box-shadow:inset 0 1px rgba(255,255,255,.5)}
+.gtitle{flex:1;min-width:0}
+.gtitle b{display:block;font-size:17px;letter-spacing:3px;color:#ffe9bd;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.gtitle small{display:block;margin-top:3px;font-size:10.5px;letter-spacing:.6px;color:#a9b8ab;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.gmini{display:flex;flex-direction:column;align-items:flex-end;gap:2px;font-size:10px;letter-spacing:1.4px;color:#c9d8c2;flex:0 0 auto}
+.gmini b{font-size:15px;color:#ffe0a2;letter-spacing:1px}
+.gmini em{font-style:normal;font-size:10px;color:#8fd6a2}
+.gclose{flex:0 0 auto;width:36px;height:36px;border-radius:9px;border:1px solid rgba(255,255,255,.24);background:rgba(255,255,255,.06);color:#f2ead8;font-size:15px;cursor:pointer}
+.gclose:hover{background:rgba(255,255,255,.14)}
+.guild-list{overflow-y:auto;padding:12px 14px 6px;display:flex;flex-direction:column;gap:9px;-webkit-overflow-scrolling:touch}
+.grow{display:grid;grid-template-columns:46px 1fr 168px;gap:12px;align-items:center;padding:11px 13px;border-radius:12px;background:rgba(255,255,255,.035);border:1px solid rgba(255,255,255,.08)}
+.grow.st-active{border-color:rgba(230,192,124,.55);background:rgba(216,173,104,.1)}
+.grow.st-completed{opacity:.72}
+.grow.st-locked{opacity:.62}
+.gnum{font-size:20px;font-weight:900;letter-spacing:1px;color:#7f8f82;text-align:center}
+.grow.st-active .gnum{color:#ffd98a}
+.ginfo{min-width:0}
+.ginfo b{display:block;font-size:14px;letter-spacing:.8px;color:#fff8eb}
+.ginfo small{display:block;margin-top:2px;font-size:9.5px;letter-spacing:1.6px;color:#9fb0a6;text-transform:uppercase}
+.ginfo p{margin:5px 0 6px;font-size:11px;line-height:1.4;color:#cdc7b7;letter-spacing:.2px}
+.gbar{height:5px;border-radius:3px;background:#05090a;border:1px solid rgba(255,255,255,.16);overflow:hidden}
+.gbar i{display:block;height:100%;background:linear-gradient(90deg,#9b7540,#e6c07c)}
+.gobj{display:block;margin-top:4px;font-size:10px;letter-spacing:.4px;color:#b9c6b8}
+.gside{display:flex;flex-direction:column;align-items:flex-end;gap:6px}
+.chip{font-size:8.5px;font-weight:800;letter-spacing:1.8px;padding:3px 8px;border-radius:20px;border:1px solid rgba(255,255,255,.2);color:#cfc8b8}
+.chip.available{color:#ffe0a2;border-color:rgba(230,192,124,.6);background:rgba(216,173,104,.12)}
+.chip.active{color:#d8ffe0;border-color:rgba(111,220,140,.6);background:rgba(111,220,140,.12)}
+.chip.completed{color:#a9e8bd;border-color:rgba(111,220,140,.35)}
+.chip.locked{color:#93a096}
+.gside em{font-style:normal;font-size:9.5px;letter-spacing:1px;color:#98a89e}
+.gbtn{font:800 10px "Bahnschrift",Arial,sans-serif;letter-spacing:1.8px;padding:7px 13px;border-radius:7px;border:1px solid rgba(255,255,255,.22);background:rgba(255,255,255,.05);color:#efe8d8;white-space:nowrap}
+.gbtn.go{cursor:pointer;color:#20170a;border-color:#ffe0a2;background:linear-gradient(145deg,#f0c887,#c08b3f);box-shadow:0 6px 16px rgba(0,0,0,.4)}
+.gbtn.go:hover{filter:brightness(1.08)}
+.gbtn.go:active{transform:scale(.97)}
+.gbtn.warn{cursor:pointer;color:#ffd9d2;border-color:rgba(232,96,76,.6);background:rgba(232,96,76,.14)}
+.gbtn.done{color:#a9e8bd;border-color:rgba(111,220,140,.4)}
+.gbtn.lock{color:#8d9a90;font-size:9px;letter-spacing:1.1px;max-width:150px;text-align:right;white-space:normal}
+.gfoot{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:10px 18px 13px;border-top:1px solid rgba(220,195,145,.2);font-size:9.5px;letter-spacing:1.2px;color:#96a79b}
+.gfoot b{color:#ffe0a2;letter-spacing:1.4px;text-align:right}
+
+@media (max-width:720px){
+  #rpgTracker{width:210px;top:calc(env(safe-area-inset-top,0px) + 120px);padding:9px 11px}
+  #rpgTracker .rt-name{font-size:13px}
+  #rpgTracker .rt-obj{font-size:9.5px}
+  #rpgTracker .rt-hint{display:none}
+  .guild-panel{max-height:94vh}
+  .ghead{gap:10px;padding:11px 12px}
+  .gmark{width:36px;height:36px;font-size:18px}
+  .gtitle b{font-size:13px;letter-spacing:2px}
+  .gtitle small{font-size:9px}
+  .gmini{font-size:8.5px}
+  .gmini b{font-size:12px}
+  .guild-list{padding:9px 9px 4px}
+  .grow{grid-template-columns:34px 1fr;grid-template-areas:"num info" "side side";gap:6px 9px;padding:9px 10px}
+  .gnum{grid-area:num;font-size:15px}
+  .ginfo{grid-area:info}
+  .ginfo b{font-size:12px}
+  .ginfo p{font-size:10px}
+  .gside{grid-area:side;flex-direction:row;flex-wrap:wrap;align-items:center;justify-content:space-between}
+  .gfoot{font-size:8.5px;padding:8px 12px 10px;flex-direction:column;align-items:flex-start;gap:4px}
+}
+@media (max-height:430px){
+  #rpgTracker{top:calc(env(safe-area-inset-top,0px) + 92px);width:186px;padding:7px 9px}
+  #rpgTracker .rt-name{font-size:12px}
+  #rpgTracker .rt-obj{font-size:9px;margin-top:2px}
+  #rpgTracker .rt-hint{display:none}
+  .guild-panel{max-height:96vh}
+  .ginfo p{display:none}
+  #rpgToast{top:calc(env(safe-area-inset-top,0px) + 52px)}
+}
+
+/* --------------------------------------------------- home screen additions */
+.hstart{display:flex;gap:8px;margin:6px 0 4px}
+.hstart .primary{margin:0;flex:1}
+.hstart .ghost{
+  flex:0 0 auto;padding:0 14px;border-radius:10px;border:1px solid rgba(220,195,145,.4);
+  background:rgba(255,255,255,.06);color:#efe8d8;font:800 10px "Bahnschrift",Arial,sans-serif;
+  letter-spacing:1.6px;text-transform:uppercase;cursor:pointer;
+}
+.hstart .ghost:hover{background:rgba(255,255,255,.14)}
+.hprog{margin:0 0 8px;padding:9px 11px;border-radius:10px;border:1px solid rgba(220,195,145,.28);background:rgba(10,16,17,.55)}
+.hprog .hrow{display:flex;justify-content:space-between;gap:8px;font-size:9px;letter-spacing:1.6px;color:#b8c6ba;text-transform:uppercase}
+.hprog .hrow b{color:#ffe0a2;white-space:nowrap}
+.hprog .hnext{display:flex;flex-direction:column;gap:2px;margin-top:7px}
+.hprog .hnext small{font-size:8.5px;letter-spacing:2px;color:#d8ad68}
+.hprog .hnext b{font-size:12px;letter-spacing:1px;color:#fff8eb;text-transform:uppercase}
+.hprog .hnext span{font-size:10px;line-height:1.35;color:#a9b8ab}
+
+/* --------------------------------------------- inventory mission list tweaks */
+#inv .mobj{margin:0 0 8px;font-size:10px;line-height:1.35;color:#b9c6b8;letter-spacing:.2px}
+#inv .mlist{display:flex;flex-direction:column;gap:4px;margin-bottom:8px}
+#inv .mrow{margin:0;padding:5px 7px;border-radius:6px;grid-template-columns:1fr auto;background:rgba(255,255,255,.03);border-left:3px solid transparent}
+#inv .mrow span{display:flex;gap:6px;align-items:baseline;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+#inv .mrow em{font-style:normal;font-size:8px;letter-spacing:1.4px;color:#8fd6a2}
+#inv .mrow.mr-active{border-left-color:#e6c07c;background:rgba(216,173,104,.1)}
+#inv .mrow.mr-completed{opacity:.62}
+#inv .mrow.mr-locked{opacity:.55}
+#inv .mrow i{grid-column:1/3}
+
+@media (max-width:640px){
+  #rpgPrompt span{max-width:62vw;overflow:hidden;text-overflow:ellipsis}
+}

@@ -1,0 +1,89 @@
+/* Zombie Village: transparent dashboard + logo without a black box + generated icons.
+   Loaded last on purpose. Panels lose their fill, border, shadow and blur;
+   only the "tools" (bars, speed arc, health ring, radar, compass needle, icons) keep their colours. */
+:root{--glass:transparent;--glass2:transparent;--gb:transparent}
+
+/* ---------- logo: transparent PNG, no black tile ---------- */
+.brand-mark,.ld-box .brand-mark{background:url(../assets/icons/logo-128.png) center/contain no-repeat!important;border:0!important;box-shadow:none!important;border-radius:0!important;overflow:visible!important;color:transparent!important;font-size:0!important}
+.hero-logo{background:url(../assets/icons/logo-256.png) center/contain no-repeat!important;border-radius:0!important;box-shadow:none!important;animation:none!important;filter:drop-shadow(0 0 14px #4dff2a77)}
+.brand-mark{filter:drop-shadow(0 0 6px #4dff2a66)}
+@media(prefers-reduced-motion:no-preference){.brand-mark{animation:none!important}}
+
+/* ---------- dashboard panels: fully transparent ---------- */
+#vit,#ammoBox,.slot,#tally div,#compass,#task,.stat,#navmap,#map,#feed .fd,.fd,.brand,#vitals,#arsenal,#dial>div,
+#dock button,#pause,#mute,#view,#hudBtn,#torchBtn,#invBtn,
+.ctrl,#walk button,#fireBtn,#meleeBtn,#reloadBtn,#act,#act.loot,.bslot{
+  background:transparent!important;background-image:none!important;
+  border-color:transparent!important;box-shadow:none!important;
+  backdrop-filter:none!important;-webkit-backdrop-filter:none!important}
+#vit:before{background:transparent!important;border-color:transparent!important}
+/* keep text readable on top of the 3D scene */
+#vit,#ammoBox,.slot,#tally,#compass,#task,.stat,#feed,.brand,#vitals,#dial,#route,#dock,#help,#act,.ctrl,#walk button,#hud2{
+  text-shadow:0 0 3px #000,0 1px 3px #000,0 0 8px #000d}
+/* icons / svg get a soft shadow instead of a panel */
+#dock button svg,.ctrl img,#walk button svg,#fireBtn svg,#meleeBtn svg,#reloadBtn svg,.slot svg,.ic,#act img,.ctrl svg{filter:drop-shadow(0 1px 2px #000) drop-shadow(0 0 4px #000a)}
+/* tools keep their colours: bar tracks become a light see-through trough */
+.bar{background:#ffffff14!important;border-color:#ffffff30!important}
+#vitals i{background:#ffffff14!important;border-color:#ffffff30!important;box-shadow:none!important}
+#route i{background:linear-gradient(90deg,var(--acc,#d39a52) calc(var(--p,0)*100%),#ffffff2a 0)!important;box-shadow:0 0 0 1px #ffffff33!important}
+#dial{box-shadow:none!important}
+#dial>div{color:#fff}
+.slot.on{border-color:var(--acc,#e0a84b)!important}
+#vit.hp-low{border-color:transparent!important;animation:none!important}
+/* active pressed state on touch controls still shows a colour */
+.ctrl:active,.ctrl.active,#walk button:active,#walk #run.on,#walk #crawl.on{background:#d39a5259!important;border-radius:50%!important}
+#dock button.on,#dock #torchBtn.on{color:var(--acc,#d39a52)}
+/* the enter / exit prompt: icon + text, no pill */
+#act{display:none;align-items:center;gap:10px;padding:6px 10px!important;font-size:22px!important;letter-spacing:3px!important;color:#fff!important}
+body.foot.nearveh #act,#act[style*="block"]{display:inline-flex!important}
+#act .ico{width:64px;height:40px;object-fit:contain}
+#act span{display:inline-block}
+#act.loot{color:#9dff9d!important}
+
+/* ---------- generated icon images ---------- */
+.ico{display:inline-block;width:1.15em;height:1.15em;vertical-align:-.2em;object-fit:contain;pointer-events:none;user-select:none}
+.ctrl .ico{width:34px;height:34px;vertical-align:middle}
+#horn .ico{width:40px;height:40px}
+.ico.big{width:1.5em;height:1.5em}
+#message .ico.big{width:clamp(56px,10vw,96px);height:clamp(56px,10vw,96px)}
+h1 .ico{width:.9em;height:.9em;vertical-align:-.1em}
+.panel p .ico{width:1.2em;height:1.2em}
+#invClose .ico{width:18px;height:18px}
+#pause .ico{width:16px;height:16px}
+#turn .ico,#task .ico,#turn b .ico{width:1.1em;height:1.1em}
+
+/* ---------- PUBG style inventory: item list, character in the middle, weapon slots on the right.
+   Every panel is see-through; only a light dim keeps the text readable over the 3D scene. ---------- */
+#inv{background:rgba(0,0,0,.34)!important;backdrop-filter:none!important;-webkit-backdrop-filter:none!important}
+#inv .pn{background:transparent!important;border:0!important;box-shadow:none!important;backdrop-filter:none!important;-webkit-backdrop-filter:none!important;border-radius:0!important}
+#inv .inv-top b{text-shadow:0 1px 4px #000}
+#invClose{background:transparent!important;border-color:#ffffff40!important}
+.inv-grid{grid-template-columns:minmax(130px,.7fr) minmax(190px,1fr) minmax(170px,1fr) minmax(200px,1.1fr)!important;gap:14px!important}
+#inv .pn h3{border-bottom:1px solid #ffffff26;color:#f1ede3;font-size:11px;text-shadow:0 1px 3px #000}
+.irows{display:flex;flex-direction:column;gap:3px}
+.irow{display:grid;grid-template-columns:54px 1fr auto;align-items:center;gap:8px;height:42px;padding:0 10px 0 4px;border:0;border-left:3px solid transparent;background:rgba(255,255,255,.07);color:#f1ede3;font-weight:700;font-size:12px;font-family:inherit;letter-spacing:1px;text-align:left}
+.irow svg{width:54px;height:24px;fill:currentColor}
+.irow span{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.irow b{color:#e0a84b;font-size:13px}
+.irow.sel{background:rgba(255,255,255,.2);border-left-color:#e0a84b}
+.irow.eqd{box-shadow:inset 0 0 0 1px #e0a84b66}
+.bodywrap{height:100%}
+.man{height:min(calc(var(--vh,1vh)*62),360px)!important}
+.man path,.man circle,.man rect{fill:#9ba1a5!important;opacity:.55}
+.man g{opacity:1!important}
+.eq{background:transparent!important;border:1px solid #ffffff3a!important;min-height:38px}
+.eq.on{border-color:#e0a84b99!important}
+.eq small,.eq span{text-shadow:0 1px 3px #000}
+.wslots{display:flex;flex-direction:column;gap:6px}
+.wslot{position:relative;display:block;height:56px;padding:0;border:0;border-bottom:1px solid #ffffff30;background:transparent;color:#f1ede3;text-align:left}
+.wslot u{position:absolute;left:0;top:6px;width:20px;height:20px;line-height:18px;text-align:center;border:1px solid #ffffffa0;font:800 11px Arial;text-decoration:none}
+.wslot strong{position:absolute;left:28px;top:5px;font:900 16px Impact,"Arial Narrow",sans-serif;letter-spacing:1px}
+.wslot em{position:absolute;right:4px;top:4px;font:900 18px Impact,"Arial Narrow",sans-serif;font-style:normal}
+.wslot em small{margin-left:4px;font-size:11px;color:#b8b3a6}
+.wslot svg{position:absolute;right:10px;bottom:3px;height:26px;width:90px;fill:currentColor;opacity:.9}
+.wslot.off{opacity:.35}
+.wslot.on{border-bottom-color:#e0a84b}.wslot.on strong{color:#ffd79a}
+#inv .detail{background:transparent!important;margin-top:12px}
+#inv .mstats div{background:transparent!important;border-color:#ffffff30!important}
+#inv .mrow i{background:#ffffff1a!important}
+@media(max-height:460px){.irow{height:34px}.wslot{height:46px}.man{height:min(calc(var(--vh,1vh)*58),230px)!important}}
