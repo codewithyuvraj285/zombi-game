@@ -1,0 +1,14 @@
+{
+  "_help": "Put your .glb files in this folder and add one entry per character. role 'zombie' adds a new zombie type to the existing zombie pool. Remove the leading underscore from the example below and set the file name to use it.",
+  "characters": [],
+  "_example": {
+    "id": "zombie_runner",
+    "role": "zombie",
+    "file": "zombie_runner.glb",
+    "height": 3.2,
+    "weight": 1,
+    "tint": "#c9c9c0",
+    "enabled": true,
+    "clips": { "idle": ["Idle"], "walk": ["Walk"], "run": ["Run"], "attack": ["Attack"], "death": ["Death"] }
+  }
+}
