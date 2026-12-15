@@ -135,9 +135,8 @@ export function seatSwap(){
 function stop(){state.speed=state.vx=state.vz=state.steer=state.orbit=state.gas=state.brk=0;release();ui()}
 export function driveCar(dt){const car=state.ride,f=()=>[-Math.sin(state.yaw),-Math.cos(state.yaw)];let [fx,fz]=f(),vf=state.vx*fx+state.vz*fz,vl=state.vx*-fz+state.vz*fx;
  pedals(dt);
- if(state.story?.stage==='kill'){if(state.keys.gas||state.keys.brake)say('Kill all zombies first · they are blocking the road');vf=vl=0}
  const rough=gap(car.position.x,car.position.z)>10;
- if(state.story?.stage!=='kill')if(state.keys.brake)vf=vf>.5?Math.max(0,vf-28*state.brk*dt):Math.max(-9,vf-8*state.brk*dt);else if(state.keys.gas)vf+=15*state.gas*Math.max(0,1-vf/(rough?20:33))*dt;else vf-=Math.sign(vf)*Math.min(Math.abs(vf),1.6*dt);
+ if(state.keys.brake)vf=vf>.5?Math.max(0,vf-28*state.brk*dt):Math.max(-9,vf-8*state.brk*dt);else if(state.keys.gas)vf+=15*state.gas*Math.max(0,1-vf/(rough?20:33))*dt;else vf-=Math.sign(vf)*Math.min(Math.abs(vf),1.6*dt);
  vf*=Math.exp(-(rough?.35:.08)*dt);vl*=Math.exp(-(rough?3.5:state.keys.brake&&vf>12?2.5:8)*dt);
  state.steer=THREE.MathUtils.damp(state.steer,(state.keys.right?1:0)-(state.keys.left?1:0)||state.turn,7,dt);
  const old=state.yaw;state.yaw-=vf*Math.tan(state.steer*.55/(1+Math.abs(vf)/14))/4.7*dt;

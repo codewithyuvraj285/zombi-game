@@ -54,7 +54,6 @@ export function updateOpen(dt){if(garageTick(dt))return;if(state.foot){state.spe
  if(state.keys.brake)sp=sp>2?Math.max(0,sp-55*state.brk*dt):Math.max(-20,sp-12*state.brk*dt);
  else if(state.keys.gas)sp+=24*state.gas*Math.max(0,1-sp/75)*dt;
  else sp-=Math.sign(sp)*Math.min(Math.abs(sp),(4+Math.abs(sp)*.12)*dt);
- if(state.story?.stage==='kill'&&!state.story.custom){if(state.keys.gas||state.keys.brake)say('Zombies are blocking the truck · clear the village first');sp=0}
  state.speed=sp;
  state.steer=THREE.MathUtils.damp(state.steer,(state.keys.right?1:0)-(state.keys.left?1:0)||state.turn,5,dt);
  const v=state.speed*.45*dt,ny=state.yaw-state.steer*dt*1.3*Math.max(-1,Math.min(1,state.speed/18)),fx=-Math.sin(ny),fz=-Math.cos(ny),nx=state.player.position.x+fx*v,nz=state.player.position.z+fz*v;

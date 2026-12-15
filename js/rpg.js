@@ -40,6 +40,8 @@ const RT = {
 
 let M = {};
 let save = null;
+const customMissionHandlers = new Map();
+export function registerMissionHandler(id, handler) { id = Number(id); if (!Number.isInteger(id) || id < 1 || !handler || typeof handler.start !== 'function') return false; customMissionHandlers.set(id, handler); return true; }
 
 const focus = () => (state.foot ? state.man.position : (state.ride || state.player).position);
 const localToWorld = (spot, lx, lz) => {
@@ -416,6 +418,9 @@ function startMission(id, fresh) {
     startRace(fresh);
   } else if (id === 7) {
     startRescue(fresh);
+  } else {
+    const handler = customMissionHandlers.get(id);
+    if (handler) handler.start({ fresh, state, save, runtime: RT });
   }
   return true;
 }
@@ -424,6 +429,8 @@ function stopMission(id, reason) {
   if (id === 1) {
     // nothing world-bound: the garage intro itself owns its objects
   }
+  const customHandler = customMissionHandlers.get(id);
+  if (customHandler && typeof customHandler.stop === 'function') { try { customHandler.stop({ reason, state, save, runtime: RT }); } catch (e) { console.warn('custom mission stop failed', e); } }
   if (id === 2 || id === 7) {
     state.rpgNoZombies = true;
     if (id === 2 && state.story) state.story.stage = 'done';
@@ -771,16 +778,11 @@ export function bootRPG() {
       toast('CONTRACT ACCEPTED · ' + t.name, 'info');
       paintTracker(true);
     } else if (type === 'complete') {
-      const name = (extra && extra.next && id < 7) ? ' · NEXT: ' + extra.next.name : '';
+      const name = '';
       toast('MISSION COMPLETE · ' + (extra && extra.reward ? '+' + extra.reward.coins + ' c · +' + extra.reward.xp + ' xp' : '') + name, 'good');
       feed('CONTRACT COMPLETE', 'heal');
-      if (id === 1) {
-        // The garage escape flows straight into the village fight.
-        setTimeout(() => { if (!state.home && !activeId()) acceptMission(2); }, 350);
-      } else if (id === 2) {
+      if (id === 2) {
         toast('ADVENTURER GUILD UNLOCKED · follow the gold beacon', 'good');
-      } else if (id === 7) {
-        toast('ALL SEVEN CONTRACTS COMPLETE · free roam unlocked', 'good');
       }
       paintTracker(true);
     } else if (type === 'fail') {
@@ -817,13 +819,8 @@ export function rpgStart() {
   const cpMission = activeId();
   if (!(cpMission === 1)) applyCheckpoint();
 
-  if (activeId()) {
-    startMission(activeId(), false);
-  } else if (!save.garageDone && completedCount() === 0 && missionStatus(1) === 'available') {
-    acceptMission(1);
-  } else if (missionStatus(2) === 'available' && completedCount() === 1) {
-    acceptMission(2);
-  }
+  // Free roam is the default. Resume only a contract the player explicitly accepted.
+  if (activeId()) startMission(activeId(), false);
   paintTracker(true);
 }
 

@@ -11,11 +11,10 @@ export const SAVE_KEY = 'zv_rpg_save';
 export const SAVE_VERSION = 2;
 const CORRUPT_PREFIX = 'zv_rpg_save_corrupt_';
 const WEAPONS = ['pistol', 'pdw', 'rifle', 'deagle', 'knife'];
-const IDS = [1, 2, 3, 4, 5, 6, 7];
 
 const copy = o => { try { return JSON.parse(JSON.stringify(o)); } catch (e) { return null; } };
 const finite = (n, d = 0) => Number.isFinite(+n) ? +n : d;
-const clampId = n => { const v = Math.round(+n); return v >= 1 && v <= 7 ? v : null; };
+const clampId = n => { const v = Math.round(+n); return Number.isSafeInteger(v) && v >= 1 && v <= 99999 ? v : null; };
 
 export function defaultSave() {
   return {
@@ -92,7 +91,7 @@ function migrate(raw) {
   if (out.completed.includes(1)) out.garageDone = true;
 
   if (raw.missions && typeof raw.missions === 'object') {
-    for (const id of IDS) if (raw.missions[id]) out.missions[id] = normMission(raw.missions[id]);
+    for (const [key, value] of Object.entries(raw.missions)) { const id = clampId(key); if (id && value) out.missions[id] = normMission(value); }
   }
   for (const id of out.completed) {
     if (!out.missions[id]) out.missions[id] = normMission(null);

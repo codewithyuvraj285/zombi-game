@@ -10,7 +10,7 @@
 import { state } from './state.js';
 import { getSave, commit, scheduleSave } from './save.js';
 
-export const MISSION_COUNT = 7;
+export let MISSION_COUNT = 7;
 
 const MISSIONS = [
   {
@@ -126,12 +126,21 @@ const MISSIONS = [
 
 const byId = new Map(MISSIONS.map(m => [m.id, m]));
 
+export function registerMission(definition) {
+  if (!definition || !Number.isInteger(Number(definition.id)) || Number(definition.id) < 1 || byId.has(Number(definition.id)) || typeof definition.objective !== 'function') return false;
+  const mission = { tag: 'GUILD CONTRACT', where: 'Unknown location', brief: '', hint: '', defaults: {}, reward: { coins: 0, xp: 0 }, ...definition, id: Number(definition.id) };
+  mission.reward = { coins: Math.max(0, Number(mission.reward?.coins) || 0), xp: Math.max(0, Number(mission.reward?.xp) || 0) };
+  MISSIONS.push(mission); MISSIONS.sort((a,b)=>a.id-b.id); byId.set(mission.id, mission); MISSION_COUNT = MISSIONS.length;
+  if (data) { data.missions[mission.id] = blank(); data.unlocked = [...new Set([...data.unlocked, mission.id])]; commit(); }
+  notify('register', mission.id); return true;
+}
+
 let data = null;
 let active = null;
 let runtime = null;
 const listeners = new Set();
 
-const blank = () => ({ status: 'locked', progress: {}, startedAt: 0, completedAt: 0, replays: 0 });
+const blank = () => ({ status: 'available', progress: {}, startedAt: 0, completedAt: 0, replays: 0 });
 const copy = o => { try { return JSON.parse(JSON.stringify(o)); } catch (e) { return {}; } };
 
 export const missionById = id => byId.get(Number(id)) || null;
@@ -171,14 +180,11 @@ export function bootMissions() {
     if (data.completed.includes(m.id)) rec.status = 'completed';
   }
 
-  // A mission whose predecessor is complete is available (unless already done
-  // or currently active). Everything else is locked.
+  // Every registered mission is independently available from the beginning.
   for (const m of MISSIONS) {
     const rec = data.missions[m.id];
-    const prevDone = m.id === 1 || data.completed.includes(m.id - 1);
-    if (rec.status === 'completed') continue;
-    if (rec.status === 'active' && data.active === m.id && prevDone) continue;
-    rec.status = prevDone ? 'available' : 'locked';
+    if (data.completed.includes(m.id)) rec.status = 'completed';
+    else if (rec.status !== 'active' || Number(data.active) !== m.id) rec.status = 'available';
   }
 
   active = Number(data.active) || null;
@@ -187,7 +193,7 @@ export function bootMissions() {
     data.active = null;
   }
 
-  data.unlocked = MISSIONS.filter(m => data.missions[m.id].status !== 'locked').map(m => m.id);
+  data.unlocked = MISSIONS.map(m => m.id);
   if (active && !data.unlocked.includes(active)) data.unlocked.push(active);
   data.garageDone = !!data.garageDone || data.completed.includes(1);
   commit();
@@ -208,7 +214,7 @@ export function trackerInfo() {
   if (!m) {
     const done = completedCount();
     if (done >= MISSION_COUNT) {
-      return { id: 0, name: 'FREE ROAM', tag: 'ALL MISSIONS COMPLETE', text: 'The road is yours. Explore, hunt and drive.', hint: 'All seven guild contracts are finished.', done: MISSION_COUNT, total: MISSION_COUNT, reward: null };
+      return { id: 0, name: 'FREE ROAM', tag: 'ALL MISSIONS COMPLETE', text: 'The road is yours. Explore, hunt and drive.', hint: 'All registered guild contracts are finished.', done: MISSION_COUNT, total: MISSION_COUNT, reward: null };
     }
     const next = MISSIONS.find(o => missionStatus(o.id) === 'available');
     return {
@@ -310,11 +316,8 @@ export function completeMission(id) {
   }
 
   if (active === id) { active = null; data.active = null; }
-  // Unlock the next contract immediately so the guild board and the HUD tracker
-  // offer it without a page reload.
-  const nextRec = data.missions[id + 1];
-  if (nextRec && nextRec.status === 'locked') nextRec.status = 'available';
-  data.unlocked = MISSIONS.filter(o => data.missions[o.id].status !== 'locked').map(o => o.id);
+  // Completing a contract never gates other missions or free exploration.
+  data.unlocked = MISSIONS.map(o => o.id);
   try { if (runtime && runtime.stop) runtime.stop(id, 'complete'); }
   catch (e) { console.warn('mission stop failed', e); }
   notify('complete', id, { reward: first ? m.reward : null, next: missionById(id + 1) });
@@ -341,7 +344,7 @@ export function resetMissionProgress() {
   for (const m of MISSIONS) {
     const rec = record(m.id);
     if (rec.status !== 'completed') {
-      rec.status = m.id === 1 ? 'available' : 'locked';
+      rec.status = 'available';
       rec.progress = copy(m.defaults || {});
     }
   }
