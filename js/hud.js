@@ -22,7 +22,7 @@ export function hudVitals(){const a=$('hbar');if(!a)return;const p=Math.max(0,Ma
  $('vit').className=p>60?'hp-ok':p>30?'hp-mid':'hp-low';const rg=$('ring');if(rg){rg.style.setProperty('--hp',p/100);rg.style.setProperty('--hc',p>60?'#7fcf86':p>30?'#e6b24a':'#e5483b')}$('sbar').classList.toggle('tired',state.tired);document.body.classList.toggle('lowhp',p<30&&p>0)}
 export function feed(t,cls){const f=$('feed');if(!f)return;const d=document.createElement('div');d.className='fd '+(cls||'');d.textContent=t;f.appendChild(d);while(f.children.length>4)f.firstChild.remove();setTimeout(()=>d.remove(),3400)}
 export function wrap180(a){a=(a+540)%360-180;return a}
-export function drawRadar(dt,phi){state.radA+=dt;const W=state.rc.width,c=W/2,R=c-5,rng=78,s=R/rng,f=state.man.position,cs=Math.cos(phi),sn=Math.sin(phi);
+export function drawRadar(dt,phi){state.radA+=dt;const W=state.rc.width,c=W/2,R=c-5,rng=78,s=R/rng,f=state.foot?state.man.position:state.ride.position,cs=Math.cos(phi),sn=Math.sin(phi);
  const X=(ox,oz)=>c+(ox*cs+oz*sn)*s,Y=(ox,oz)=>c-(ox*sn-oz*cs)*s;
  state.rg.setTransform(1,0,0,1,0,0);state.rg.clearRect(0,0,W,W);state.rg.save();state.rg.beginPath();state.rg.arc(c,c,R,0,7);state.rg.clip();
  const bg=state.rg.createRadialGradient(c,c,0,c,c,R);bg.addColorStop(0,'#16241d');bg.addColorStop(1,'#0a120f');/* radar background is transparent: only the rings, roads and dots are drawn */
@@ -37,6 +37,11 @@ export function drawRadar(dt,phi){state.radA+=dt;const W=state.rc.width,c=W/2,R=
  const sw=state.radA*2.1;for(let i=0;i<18;i++){state.rg.beginPath();state.rg.moveTo(c,c);state.rg.arc(c,c,R,sw-i*.045-.045,sw-i*.045);state.rg.closePath();state.rg.fillStyle='rgba(120,255,170,'+(.2-.011*i)+')';state.rg.fill()}
  // loot
  for(const o of state.lootObjs.values()){const L=o.L;if(L.type==='knife'&&state.inv.knife)continue;const ox=L.x-f.x,oz=L.z-f.z;if(Math.hypot(ox,oz)>rng)continue;const x=X(ox,oz),y=Y(ox,oz);state.rg.fillStyle=L.type==='ammo'?'#6dff8a':L.type==='knife'?'#ff5a4a':'#ffc24d';state.rg.beginPath();state.rg.moveTo(x,y-5);state.rg.lineTo(x+4,y);state.rg.lineTo(x,y+5);state.rg.lineTo(x-4,y);state.rg.fill()}
+ // garage + medicine objective / exit navigation
+ const drawObjective=(p,color,label)=>{if(!p)return;const ox=p.x-f.x,oz=p.z-f.z;if(Math.hypot(ox,oz)>rng)return;const x=X(ox,oz),y=Y(ox,oz);state.rg.strokeStyle=color;state.rg.lineWidth=2.5;state.rg.beginPath();state.rg.moveTo(c,c);state.rg.lineTo(x,y);state.rg.stroke();state.rg.fillStyle=color;state.rg.beginPath();state.rg.arc(x,y,5.5,0,7);state.rg.fill();state.rg.font='bold 10px Arial';state.rg.textAlign='center';state.rg.textBaseline='bottom';state.rg.fillText(label,x,y-8)};
+ if(state.garage)drawObjective(state.garage.position,'#63c8ff','GARAGE');
+ if(state.gi&&state.inv.med){const exit=state.garage.localToWorld(new THREE.Vector3(0,0,-27));drawObjective(exit,'#ffd34d','EXIT');}
+ else if(state.med&&state.med.visible&&!state.inv.med)drawObjective(state.med.position,'#56ff83','MEDICINE');
  // zombies
  if(!state.rpgNoZombies)for(let i=0;i<zCount();i++){const z=state.zombies[i];if(z.state==='down'||z.state==='gone')continue;const ox=z.x-f.x,oz=z.z-f.z;if(Math.hypot(ox,oz)>rng)continue;const x=X(ox,oz),y=Y(ox,oz),ch=z.state==='chase';
   state.rg.fillStyle=ch?'#ff3b30':'#c9763a';state.rg.beginPath();state.rg.arc(x,y,ch?4.2:3.2,0,7);state.rg.fill();if(ch){state.rg.strokeStyle='rgba(255,59,48,'+(.55-.45*((state.radA*2)%1))+')';state.rg.beginPath();state.rg.arc(x,y,4+((state.radA*2)%1)*9,0,7);state.rg.stroke()}}
