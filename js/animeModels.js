@@ -99,3 +99,33 @@ export function addCuteHeroDetails(head) {
   }
   head.add(face);
 }
+
+
+// Detailed lightweight procedural survivor hero.
+export function createProceduralHero() {
+  const root=new THREE.Group();root.name='ProceduralOrangeHoodieHero';const B={};
+  const bone=(n,p,x,y,z)=>{const b=new THREE.Bone();b.name=n;b.position.set(x,y,z);(p||root).add(b);B[n]=b;return b};
+  const hips=bone('Hips',null,0,.88,0),spine=bone('Spine',hips,0,.08,0),head=bone('Head',spine,0,.52,0);bone('HeadEnd',head,0,.34,0);
+  const mat=(c,r=.85)=>new THREE.MeshStandardMaterial({color:c,roughness:r});
+  const orange=mat(0xff552e),orangeDark=mat(0xd83b24),black=mat(0x101116),pants=mat(0x17191f),skin=mat(0xc98e70),white=mat(0xf1f2f4,.55),sole=mat(0x343943),hair=mat(0x17151a),eye=mat(0xf8f8f5,.4);
+  const mesh=(p,g,m,x=0,y=0,z=0,sx=1,sy=1,sz=1)=>{const o=new THREE.Mesh(g,m);o.position.set(x,y,z);o.scale.set(sx,sy,sz);o.castShadow=true;o.receiveShadow=true;p.add(o);return o};
+  const sph=(p,m,x,y,z,sx,sy,sz)=>mesh(p,new THREE.SphereGeometry(1,16,12),m,x,y,z,sx,sy,sz);
+  const rod=(p,m,a,b,r)=>{const A=new THREE.Vector3(...a),C=new THREE.Vector3(...b),d=C.clone().sub(A),o=mesh(p,new THREE.CylinderGeometry(r,r,d.length(),9),m,...A.clone().add(C).multiplyScalar(.5).toArray());o.quaternion.setFromUnitVectors(new THREE.Vector3(0,1,0),d.normalize());return o};
+  sph(spine,orange,0,.18,0,.29,.38,.19);sph(spine,orangeDark,0,.43,-.015,.245,.12,.19);
+  mesh(spine,new THREE.BoxGeometry(.34,.12,.025),orangeDark,0,-.02,.19,.9,1,.5);
+  sph(head,orange,0,.04,-.095,.285,.34,.25);sph(head,skin,0,.055,.105,.205,.245,.17);
+  mesh(head,new THREE.BoxGeometry(.31,.17,.035),black,0,-.075,.255,.95,1,.55);
+  sph(head,hair,0,.28,-.005,.22,.12,.18);
+  for(const s of [-1,1]){sph(head,eye,s*.083,.105,.258,.055,.075,.025);sph(head,black,s*.083,.105,.282,.022,.05,.012);sph(head,white,s*.075,.13,.294,.012,.016,.006);sph(head,hair,s*.11,.29,.04,.09,.1,.1)}
+  for(let i=-2;i<=2;i++){const t=mesh(head,new THREE.ConeGeometry(.055,.16,6),hair,i*.075,.32,.08);t.rotation.z=-i*.18}
+  const rim=mesh(head,new THREE.TorusGeometry(.245,.035,8,24,Math.PI),orange,0,.06,.13);rim.rotation.z=Math.PI;
+  for(const s of [-1,1])rod(spine,black,[s*.075,.34,.19],[s*.065,.06,.205],.009);
+  for(const side of ['Left','Right']){const sign=side==='Left'?-1:1,arm=bone(side+'Arm',spine,sign*.29,.31,0),fore=bone(side+'ForeArm',arm,sign*.015,-.31,.015),hand=bone(side+'Hand',fore,sign*.01,-.28,.015);
+    sph(arm,orange,sign*.015,-.14,0,.105,.2,.12);sph(fore,orange,sign*.005,-.13,0,.085,.19,.095);sph(hand,skin,0,-.025,.015,.075,.09,.065);
+    for(let f=0;f<4;f++)sph(hand,skin,sign*(f-1.5)*.028,-.105,.035,.018,.055,.018)}
+  for(const side of ['Left','Right']){const sign=side==='Left'?-1:1,x=sign*.14,upper=bone(side+'UpLeg',hips,x,-.08,0),lower=bone(side+'Leg',upper,0,-.39,0),foot=bone(side+'Foot',lower,0,-.35,.015),ball=bone(side+'Ball',foot,0,-.055,.11);
+    sph(upper,pants,0,-.18,0,.13,.24,.13);sph(lower,pants,0,-.16,0,.105,.23,.11);
+    mesh(foot,new THREE.BoxGeometry(.19,.105,.32),white,0,-.01,.075);mesh(foot,new THREE.BoxGeometry(.195,.035,.33),sole,0,-.06,.075);
+    for(let k=0;k<3;k++)rod(foot,white,[-.06+k*.06,.035,.16],[-.04+k*.06,-.005,.02],.008);sph(ball,white,0,0,.015,.07,.04,.06)}
+  root.updateMatrixWorld(true);return {root,bones:B};
+}
