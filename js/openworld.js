@@ -39,7 +39,7 @@ export function snapSun(p){const sh=state.sun.shadow,cam=sh.camera,size=sh.mapSi
  return{x:p.x+r.x*sa+u.x*sb,y:r.y*sa+u.y*sb,z:p.z+r.z*sa+u.z*sb}}
 export function parkAlt(c){state.alt.visible=true;state.alt.position.set(c.x+c.dz*7,0,c.z-c.dx*7);state.alt.userData.yaw=c.yaw;state.alt.rotation.y=Math.PI+c.yaw}
 export function buildOpenWorld(){state.openOn=true;state.yaw=0;state.okm=0;state.okey='';state.speed=0;state.intro=2;state.foot=false;state.man.visible=false;state.BEND.value=0;
- const keep=[...state.zMeshes,state.car,state.alt,state.player,state.man,state.sky,state.hills,state.cab,state.ground,state.world,state.hwy,state.sun.target,state.lootCrate,state.fxRoot,...(state.guild?[state.guild]:[])];
+ const keep=[...state.zMeshes,state.car,state.alt,state.player,state.man,state.sky,state.hills,state.cab,state.ground,state.world,state.hwy,state.sun.target,state.lootCrate,state.fxRoot,state.dungeonEntrance,...(state.guild?[state.guild]:[])];
  for(const o of state.scene.children)if(!keep.includes(o)&&!o.isLight&&!o.isPoints){if(!('ow' in o.userData))o.userData.ow=o.visible;o.visible=false}
  H.at=0;const a=point(0),b=point(22);state.yaw=a.yaw;state.player.position.set(a.x,0,a.z);state.player.rotation.set(0,Math.PI+a.yaw,0);state.ride=state.player;state.vx=state.vz=0;state.player.userData.yaw=a.yaw;state.car.userData.yaw=b.yaw;state.car.position.set(b.x-b.dz*5,0,b.z+b.dx*5);state.car.rotation.y=Math.PI+b.yaw;state.car.visible=true;parkAlt(a);state.world.visible=state.hwy.visible=state.ground.visible=true;state.world.position.set(0,0,0);
  document.body.classList.add('open');$('health').textContent='∞';$('distance').textContent='0.00';ui();openStream(true);zReset();say('Watch out for zombies!')}
