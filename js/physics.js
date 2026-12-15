@@ -17,7 +17,9 @@ export function blocked(x,z,pad,self){if(state.inDungeon)return state.dungeonBlo
  for(const [v,[ds,r]] of state.HULL)if(v!==self){const a=v.userData.yaw||0;for(const d of ds)if(Math.hypot(x-v.position.x+Math.sin(a)*d,z-v.position.z+Math.cos(a)*d)<r+pad)return true}
  return false}
 export const focus=()=>state.foot?state.man.position:state.ride.position;
-export const nearRide=()=>{let best=null,bd=1e9;for(const [v,[,r]] of state.HULL){if(!v.visible&&v!==state.player)continue;const d=Math.hypot(state.man.position.x-v.position.x,state.man.position.z-v.position.z)-r*3.5;if(d<bd){bd=d;best=v}}return bd<1.5?best:null};
+// Find the nearest actual vehicle hull segment. The previous r*3.5 approximation
+// made the enter/exit prompt appear many metres away from long vehicles.
+export const nearRide=()=>{let best=null,bd=1e9;const p=state.man.position;for(const [v,[ds,r]] of state.HULL){if(!v.visible&&v!==state.player)continue;const a=v.userData.yaw||0;for(const d of ds){const x=v.position.x-Math.sin(a)*d,z=v.position.z-Math.cos(a)*d,q=Math.hypot(p.x-x,p.z-z)-r;if(q<bd){bd=q;best=v}}}return bd<1.5?best:null};
 
 export function bootHouseColliders() {
 state.HW=[[-2.5,-2.2,-3.2,3.2],[-2.5,2.5,-3.2,-2.9],[-2.5,2.5,2.9,3.2],[2.2,2.5,-3.2,-1],[2.2,2.5,1,3.2]];
