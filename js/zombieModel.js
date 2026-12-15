@@ -16,7 +16,7 @@ const axis = new THREE.Vector3(), pq = new THREE.Quaternion(), dq = new THREE.Qu
 // extra zombies from public/characters/manifest.json can bring their own walk / run / attack / death clips.
 function builtinSource() {
   // Geometry and bone hierarchy are generated in JavaScript: no zombie GLB download.
-  return { src: createScaryZombie(), clip: null, mat: null, senior: null, brute: null, drop: 0, scale: 1, clips: null, weight: 2 };
+  return { src: createScaryZombie(), clip: null, mat: null, senior: null, brute: null, drop: .03, scale: 1.6, clips: null, weight: 2 };
 }
 function variantSource(g, cfg) {
   const c = prepareCharacter(g, cfg);
