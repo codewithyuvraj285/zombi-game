@@ -70,3 +70,32 @@ export function createScaryZombie() {
   root.updateMatrixWorld(true);
   return root;
 }
+
+
+export function addCuteHeroDetails(head) {
+  if (!head || head.userData.cuteDetails) return;
+  head.userData.cuteDetails = true;
+  const face = new THREE.Group();
+  face.name = 'CuteAnimeFaceDetails';
+  face.position.set(0, .055, .16);
+  const white = new THREE.MeshToonMaterial({color:0xffffff});
+  const iris = new THREE.MeshToonMaterial({color:0x252d49});
+  const shine = new THREE.MeshBasicMaterial({color:0xffffff});
+  const blush = new THREE.MeshToonMaterial({color:0xf28c9b, transparent:true, opacity:.72});
+  const hair = new THREE.MeshToonMaterial({color:0x26334d});
+  const add = (geo, material, x,y,z,sx,sy,sz) => {
+    const m=new THREE.Mesh(geo,material);m.position.set(x,y,z);m.scale.set(sx,sy,sz);m.castShadow=true;face.add(m);return m;
+  };
+  for (const x of [-.085,.085]) {
+    add(new THREE.SphereGeometry(.052,14,10),white,x,0,.012,.82,1.18,.42);
+    add(new THREE.SphereGeometry(.031,14,10),iris,x,.002,.035,.82,1.12,.38);
+    add(new THREE.SphereGeometry(.012,10,8),shine,x-.008,.016,.047,1,1, .55);
+    add(new THREE.SphereGeometry(.024,12,8),blush,x*1.9,-.075,.008,1.5,.55,.22);
+  }
+  // Small anime fringe tufts; subtle enough to sit over the imported hairstyle.
+  for (let i=-1;i<=1;i++) {
+    const tuft=new THREE.Mesh(new THREE.ConeGeometry(.045,.13,7),hair);
+    tuft.position.set(i*.075,.12,.005);tuft.rotation.z=i*.32;tuft.castShadow=true;face.add(tuft);
+  }
+  head.add(face);
+}
