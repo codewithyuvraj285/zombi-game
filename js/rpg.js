@@ -14,6 +14,7 @@ import { hurt, showVitals } from './health.js';
 import { blocked } from './physics.js';
 import { point, H } from './highway.js';
 import { openStream } from './openworld.js';
+import { ui } from './movement.js';
 import { bootGuild, guildSpot, guildMarker, guildTick, guildVisible, closeGuildUI } from './guild.js';
 
 const RT = {
@@ -818,6 +819,9 @@ export function rpgStart() {
 
   const cpMission = activeId();
   if (!(cpMission === 1)) applyCheckpoint();
+  // Checkpoint restore can switch between vehicle and on-foot mode after begin()
+  // has already painted the initial HUD. Re-sync the touch controls to the final mode.
+  ui();
 
   // Free roam is the default. Resume only a contract the player explicitly accepted.
   if (activeId()) startMission(activeId(), false);
