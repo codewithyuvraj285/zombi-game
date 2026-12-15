@@ -1,6 +1,9 @@
-# Optional Vite build + deploy. Run it from the Actions tab after setting Pages > Source to "GitHub Actions".
+# Build and deploy the Vite game to GitHub Pages whenever main changes.
 name: Deploy (Vite build)
 on:
+  push:
+    branches:
+      - main
   workflow_dispatch:
 permissions:
   contents: read
