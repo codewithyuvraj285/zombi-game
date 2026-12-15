@@ -4,12 +4,26 @@ import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
 import { state } from './state.js';
 import { canvasTex } from './utils.js';
 import { track } from './loading.js';
-import { addCuteHeroDetails } from './animeModels.js';
+import { createProceduralHero } from './animeModels.js';
 
 const heroFile=()=>state.CFG.hero==='old'?'hero':'hero2';
 
-export function loadAvatar(){const t=track('hero',state.CFG.hero==='old'?1818488:13e6);new GLTFLoader().load(new URL('../assets/characters/'+heroFile()+'.glb',import.meta.url).href,g=>{try{setupAvatar(g)}finally{t.finish()}},t.progress,e=>{t.finish();console.warn('Hero model load failed, using built-in character',e)})}
+export function loadAvatar(){const t=track('hero',1);try{setupProceduralAvatar()}catch(e){console.error('Procedural hero setup failed',e)}finally{t.finish()}}
 // Renderpeople "Nathan" rig: bone names look like rp_nathan_animated_003_walking_upperarm_r_049
+
+function setupProceduralAvatar() {
+  const built=createProceduralHero(),sc=built.root,B=state.bones=built.bones;
+  const q=a=>new THREE.Quaternion().setFromAxisAngle(new THREE.Vector3(1,0,0),a),tracks=[];
+  for(const [name,phase] of [['LeftUpLeg',0],['RightUpLeg',Math.PI],['LeftArm',Math.PI],['RightArm',0]]){const vals=[];for(const t of [0,.5,1]){const v=q(Math.sin(t*Math.PI*2+phase)*.42);vals.push(v.x,v.y,v.z,v.w)}tracks.push(new THREE.QuaternionKeyframeTrack(name+'.quaternion',[0,.5,1],vals))}
+  const walk=new THREE.AnimationClip('walk',1,tracks),idleTracks=Object.keys(B).map(n=>new THREE.QuaternionKeyframeTrack(n+'.quaternion',[0,1],[0,0,0,1,0,0,0,1]));
+  const idle=new THREE.AnimationClip('idle',1,idleTracks);state.mixer=new THREE.AnimationMixer(sc);
+  const wa=state.mixer.clipAction(walk),ia=state.mixer.clipAction(idle);wa.play();ia.play();ia.setEffectiveWeight(1);wa.setEffectiveWeight(0);
+  state.AC.idle=ia;state.AC.walk=wa;state.AW={idle:1,walk:0};
+  state.adjust=['Head','Spine','LeftUpLeg','LeftLeg','RightUpLeg','RightLeg','LeftArm','LeftForeArm','LeftHand','RightArm','RightForeArm','RightHand'].map(n=>({b:B[n],q:B[n].quaternion.clone()}));
+  state.runW=state.airW=0;state.avatar=sc;state.pivot=new THREE.Group();state.pivot.add(sc);state.man.add(state.pivot);
+  state.pivot.position.y=.02;state.crawlW=state.crawlT=0;state.body.visible=false;state.mixer.update(0);
+}
+
 const ALIAS={RightArm:'upperarm_r',RightForeArm:'lowerarm_r',RightHand:'hand_r',LeftArm:'upperarm_l',LeftForeArm:'lowerarm_l',LeftHand:'hand_l',
  LeftUpLeg:'upperleg_l',LeftLeg:'lowerleg_l',LeftFoot:'foot_l',LeftBall:'ball_l',RightUpLeg:'upperleg_r',RightLeg:'lowerleg_r',RightFoot:'foot_r',RightBall:'ball_r',
  Hips:'hip',Spine:'spine_01',Head:'head',HeadEnd:'head_end'};
