@@ -161,6 +161,10 @@ state.carrierBag=state.carriers.flatMap(c=>Array(c.w).fill(c));
 
 export function bootPlayerTruck() {
 state.player=new THREE.Group();
+// Every drivable vehicle exposes wheel/steering arrays. GLB player trucks have no procedural wheel groups,
+// so initialise empty arrays rather than letting driveCar throw while iterating undefined.
+state.player.userData.wheels=[];
+state.player.userData.front=[];
 state.player.position.set(0,0,5);
 state.player.rotation.y=Math.PI;
 state.scene.add(state.player);
