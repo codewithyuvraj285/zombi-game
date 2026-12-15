@@ -41,6 +41,8 @@ function measure() {
   const s = document.documentElement.style;
   s.setProperty('--gw', V.w + 'px'); s.setProperty('--gh', V.h + 'px'); s.setProperty('--pw', W + 'px');
   s.setProperty('--vw', V.w / 100 + 'px'); s.setProperty('--vh', V.h / 100 + 'px');
+  // UI scale: 1.0 at 860x400, shrinks for small phones, grows for tablets / desktop.
+  s.setProperty('--u', Math.max(.68, Math.min(1.55, Math.min(V.w / 860, V.h / 400))).toFixed(3));
   document.documentElement.classList.toggle('rot', rot);
   if (rot !== was || rot) fixMedia();
 }

@@ -42,7 +42,7 @@ export function walkStep(dt){if(state.board)return boardStep(dt);const go=state.
    if(state.gi)garageStep(p,p.x+dx*v,p.z+dz*v);else{p.x=nx;p.z=nz}state.man.rotation.y=Math.atan2(dx,dz)}
   state.vy-=26*dt;state.man.position.y=Math.max(0,state.man.position.y+state.vy*dt);if(state.man.position.y<=0){state.man.position.y=0;state.vy=0}pose(move,fast,dt)}
  const b=$('act'),can=state.running&&!state.paused&&(state.foot?nearDoor():state.intro>=1.2&&Math.abs(state.speed)<=3);
- b.style.display=can?'block':'none';document.body.classList.toggle('nearveh',!!(state.foot&&can&&!state.home));if(can){const ico=(state.openOn&&(state.foot?nearRide():state.ride)===state.car?'pickup':'truck')+(state.foot?'|ENTER':'|EXIT');if(b.dataset.k!==ico){b.dataset.k=ico;const [im,lb]=ico.split('|');b.innerHTML=icon(im)+'<span>'+lb+'</span>';b.setAttribute('aria-label',state.foot?'Enter vehicle':'Exit vehicle')}}}
+ b.style.display=can?'block':'none';document.body.classList.toggle('nearveh',!!(state.foot&&can&&!state.home));if(can){const ico=(state.openOn&&(state.foot?nearRide():state.ride)===state.car?'pickup':'truck')+(state.foot?'|ENTER':'|EXIT');if(b.dataset.k!==ico){b.dataset.k=ico;const [im,lb]=ico.split('|');b.innerHTML='<span>'+lb+'</span>';b.setAttribute('aria-label',state.foot?'Enter vehicle':'Exit vehicle')}}}
 export const jump=()=>{if(!state.crawl&&!state.board&&state.foot&&state.running&&!state.paused&&!state.man.position.y&&state.st>=10){state.vy=9;state.st-=10;state.rest=.8;showVitals()}};
 export function walk(dt){walkStep(dt);combatTick(dt)}
 
