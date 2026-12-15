@@ -5,26 +5,22 @@
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
 <title>Zombie Village</title>
 <meta name="theme-color" content="#000000">
-<link rel="icon" type="image/png" sizes="32x32" href="./assets/icons/favicon-32.png">
-<link rel="icon" type="image/png" sizes="64x64" href="./assets/icons/favicon-64.png">
-<link rel="apple-touch-icon" href="./assets/icons/apple-touch-icon.png">
-<link rel="manifest" href="./manifest.webmanifest">
-<link rel="stylesheet" href="./css/game.css">
-<link rel="stylesheet" href="./css/responsive.css">
-<link rel="stylesheet" href="./css/combat.css">
-<link rel="stylesheet" href="./css/cine.css">
-<link rel="stylesheet" href="./css/clear.css">
-<link rel="stylesheet" href="./css/premium.css">
-<link rel="stylesheet" href="./css/rpg.css">
+<link rel="icon" type="image/png" sizes="32x32" href="./assets/favicon-32-Z_w0vJAH.png">
+<link rel="icon" type="image/png" sizes="64x64" href="./assets/favicon-64-I_hW4cVL.png">
+<link rel="apple-touch-icon" href="./assets/apple-touch-icon-C6wEQKRW.png">
+<link rel="manifest" href="./assets/manifest-CJXS_W5D.webmanifest">
 <!-- Lets the game run without a build step (plain GitHub Pages). Vite ignores this and uses node_modules. -->
 <script>
 // Phone opened game.html directly: use index.html, which always shows the game in landscape.
 if(window.top===window&&window.matchMedia&&matchMedia('(pointer:coarse)').matches)location.replace('./index.html');
 </script>
+
+<style>#loader{display:flex}</style>
 <script type="importmap">
 {"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.150.1/build/three.module.js","three/addons/":"https://cdn.jsdelivr.net/npm/three@0.150.1/examples/jsm/"}}
 </script>
-<style>#loader{display:flex}</style>
+  <script type="module" crossorigin src="./assets/game-DfHsCHH2.js"></script>
+  <link rel="stylesheet" crossorigin href="./assets/game-BudnHQF2.css">
 </head>
 <body>
 <div id="game"></div>
@@ -68,8 +64,8 @@ if(window.top===window&&window.matchMedia&&matchMedia('(pointer:coarse)').matche
 <div id="inv"></div>
 <div id="message">CRASH!</div>
 <div id="controls">
-  <div class="pad"><div id="wheel" aria-label="Steering wheel"><i></i><i></i><u></u><b>Z</b></div><button class="ctrl" id="left" aria-label="Steer left"><img class="ico" src="./assets/ui/chev-left.svg" alt=""></button><button class="ctrl" id="right" aria-label="Steer right"><img class="ico" src="./assets/ui/chev-right.svg" alt=""></button></div>
-  <div class="pad"><button class="ctrl" id="horn" aria-label="Horn"><img class="ico" src="./assets/ui/horn.svg" alt=""></button><button class="ctrl long" id="brake" aria-label="brake" title="brake"><svg viewBox="0 0 24 24" width="34" height="34" fill="currentColor" stroke="none" style="pointer-events:none;vertical-align:middle"><rect x="3" y="8" width="18" height="9" rx="2"/><path d="M7 10h2v5H7zm4 0h2v5h-2zm4 0h2v5h-2z" fill="#0008"/></svg></button><button class="ctrl long" id="gas" aria-label="gas" title="gas"><svg viewBox="0 0 24 24" width="34" height="34" fill="currentColor" stroke="none" style="pointer-events:none;vertical-align:middle"><rect x="7" y="2" width="10" height="20" rx="3"/><path d="M9 6h6v2H9zm0 5h6v2H9zm0 5h6v2H9z" fill="#0008"/></svg></button></div>
+  <div class="pad"><div id="wheel" aria-label="Steering wheel"><i></i><i></i><u></u><b>Z</b></div><button class="ctrl" id="left" aria-label="Steer left"><img class="ico" src="./assets/chev-left-DXu6wovq.svg" alt=""></button><button class="ctrl" id="right" aria-label="Steer right"><img class="ico" src="./assets/chev-right-B1x3eIQ1.svg" alt=""></button></div>
+  <div class="pad"><button class="ctrl" id="horn" aria-label="Horn"><img class="ico" src="./assets/horn-Blzl5Rzo.svg" alt=""></button><button class="ctrl long" id="brake" aria-label="brake" title="brake"><svg viewBox="0 0 24 24" width="34" height="34" fill="currentColor" stroke="none" style="pointer-events:none;vertical-align:middle"><rect x="3" y="8" width="18" height="9" rx="2"/><path d="M7 10h2v5H7zm4 0h2v5h-2zm4 0h2v5h-2z" fill="#0008"/></svg></button><button class="ctrl long" id="gas" aria-label="gas" title="gas"><svg viewBox="0 0 24 24" width="34" height="34" fill="currentColor" stroke="none" style="pointer-events:none;vertical-align:middle"><rect x="7" y="2" width="10" height="20" rx="3"/><path d="M9 6h6v2H9zm0 5h6v2H9zm0 5h6v2H9z" fill="#0008"/></svg></button></div>
 </div>
 <div id="help">KEYBOARD: ← → STEER · ↑ ACCELERATE · ↓ BRAKE / REVERSE · SPACE PAUSE · R RESTART · M MUTE · C CAMERA · H HORN · F STATS</div>
 <div id="stats"></div>
@@ -86,6 +82,5 @@ if(window.top===window&&window.matchMedia&&matchMedia('(pointer:coarse)').matche
 // Shows a readable message if the game files or Three.js fail to load.
 addEventListener('error',function(e){var b=document.getElementById('start');if(b&&/LOADING/.test(b.textContent)&&(e.target&&e.target.tagName==='SCRIPT'||e.message))b.textContent='LOAD FAILED · CHECK YOUR INTERNET AND REFRESH'},true);
 </script>
-<script type="module" src="./js/main.js"></script>
 </body>
 </html>
