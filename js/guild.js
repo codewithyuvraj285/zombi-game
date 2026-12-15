@@ -21,6 +21,7 @@ const G = {
   emblem: null,
   ui: null,
   open: false,
+  mode: 'board',
   t: 0
 };
 
@@ -233,12 +234,12 @@ export function renderGuildUI() {
     const p = missionProgress(m.id);
     const o = st === 'active' ? m.objective(p) : null;
     const pct = o ? Math.max(0, Math.min(100, o.done / Math.max(1, o.total) * 100)) : (st === 'completed' ? 100 : 0);
-    const prev = m.id > 1 ? allMissions()[m.id - 2] : null;
     let action = '';
-    if (st === 'available') action = `<button class="gbtn go" data-mid="${m.id}" data-act="accept">ACCEPT</button>`;
+    if (st === 'available' && activeId() && activeId() !== m.id) action = `<span class="gbtn lock">ABANDON ACTIVE CONTRACT FIRST</span>`;
+    else if (st === 'available') action = `<button class="gbtn go" data-mid="${m.id}" data-act="accept">START MISSION</button>`;
     else if (st === 'active') action = `<button class="gbtn warn" data-mid="${m.id}" data-act="abandon">ABANDON</button>`;
     else if (st === 'completed') action = `<span class="gbtn done">CLEARED</span>`;
-    else action = `<span class="gbtn lock">${prev ? 'FINISH ' + esc(prev.name.toUpperCase()) : 'LOCKED'}</span>`;
+    else action = `<span class="gbtn lock">AVAILABLE</span>`;
     const progress = o
       ? `<div class="gbar"><i style="width:${pct}%"></i></div><small class="gobj">${esc(o.text)}</small>`
       : st === 'completed'
@@ -251,6 +252,13 @@ export function renderGuildUI() {
     </article>`;
   }).join('');
 
+  if (G.mode === 'dialogue') {
+    G.ui.innerHTML = `<div class="guild-panel" role="dialog" aria-modal="true" aria-label="Receptionist Mira">
+      <header class="ghead"><div class="gmark">M</div><div class="gtitle"><b>RECEPTIONIST MIRA</b><small>ADVENTURER GUILD · WELCOME, ADVENTURER</small></div><button class="gclose" id="guildClose" aria-label="Close dialogue">✕</button></header>
+      <div class="guild-list"><article class="grow" style="display:block;padding:24px"><b style="font-size:17px;color:#ffe9bd">“Welcome, Adventurer! You are free to explore this world.”</b><p>“If you want some challenges, visit the Mission Board and select any mission you like.”</p><p>“You can explore the mountains, discover dungeons, fight monsters, drive any available vehicle or simply travel around. No mission is required.”</p><p>“Choose a contract only when you feel ready. You can abandon it and return to free roam whenever you wish.”</p><button class="gbtn go" data-act="board">VIEW MISSION BOARD</button></article></div>
+      <footer class="gfoot"><span>The world is yours to explore.</span><b>MIRA · GUILD RECEPTION</b></footer></div>`;
+    return;
+  }
   G.ui.innerHTML = `<div class="guild-panel" role="dialog" aria-modal="true" aria-label="Adventurer Guild">
     <header class="ghead">
       <div class="gmark">⚔</div>
@@ -259,12 +267,13 @@ export function renderGuildUI() {
       <button class="gclose" id="guildClose" aria-label="Close guild board">✕</button>
     </header>
     <div class="guild-list">${list}</div>
-    <footer class="gfoot"><span>One contract at a time. Locked contracts unlock in order.</span><b>${sum.active ? 'ACTIVE · ' + esc(sum.active.name) : 'NO ACTIVE CONTRACT'}</b></footer>
+    <footer class="gfoot"><span>Choose any contract. Free roam is always available.</span><b>${sum.active ? 'ACTIVE · ' + esc(sum.active.name) : 'NO ACTIVE CONTRACT'}</b></footer>
   </div>`;
 }
 
 export function openGuildUI() {
   if (G.open || !G.ui) return;
+  G.mode = 'board';
   if (!state.openOn || state.home || state.gameOver || state.invOpen) return;
   G.open = true;
   state.rpgModal = true;
@@ -274,6 +283,13 @@ export function openGuildUI() {
   renderGuildUI();
   G.ui.style.display = 'flex';
   document.body.classList.add('rpgmodal');
+}
+
+export function openReceptionistDialogue() {
+  if (G.open || !G.ui) return;
+  if (!state.openOn || state.home || state.gameOver || state.invOpen) return;
+  G.open = true; G.mode = 'dialogue'; state.rpgModal = true; state.paused = true; state.firing = false;
+  renderGuildUI(); G.ui.style.display = 'flex'; document.body.classList.add('rpgmodal');
 }
 
 export function closeGuildUI() {
@@ -300,6 +316,7 @@ export function bootGuild() {
     const b = e.target.closest && e.target.closest('button');
     if (!b) return;
     if (b.id === 'guildClose') return closeGuildUI();
+    if (b.dataset.act === 'board') { G.mode = 'board'; renderGuildUI(); return; }
     const id = +b.dataset.mid;
     if (!id) return;
     if (b.dataset.act === 'accept') {
@@ -333,6 +350,12 @@ export function bootGuild() {
       if (near(p, boardWorld, 3.8)) return 'READ THE GUILD BOARD';
       return '';
     },
-    run() { openGuildUI(); return true; }
+    run() {
+      const p = state.man.position, npcWorld = new THREE.Vector3(), boardWorld = new THREE.Vector3();
+      G.npc.getWorldPosition(npcWorld); G.board.getWorldPosition(boardWorld);
+      if (near(p, npcWorld, 3.6)) openReceptionistDialogue();
+      else if (near(p, boardWorld, 3.8)) openGuildUI();
+      return true;
+    }
   });
 }
