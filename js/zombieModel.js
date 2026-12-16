@@ -1,28 +1,31 @@
 // Normal and senior zombies: one rigged GLB, cloned once per zombie slot.
 // The file only has a crouched idle, so walk / run / attack are layered on the bones here.
 import * as THREE from 'three';
+import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
 import * as SU from 'three/addons/utils/SkeletonUtils.js';
 import { state } from './state.js';
 import { track } from './loading.js';
 import { loadManifest, loadModel, prepareCharacter } from './characters.js';
-import { createScaryZombie } from './animeModels.js';
+import { rig, BIPED } from './models.js';
 import { contactShadow } from './weather.js';
 
+const ZOMBIE_URL = new URL('../assets/characters/zombie2.glb', import.meta.url).href;
 const SIZE = 1; // about 3.1 units tall in its crouch; the player stands 3.28
 const BONES = ['Spine', 'Head', 'LeftArm', 'RightArm', 'LeftUpLeg', 'RightUpLeg', 'LeftLeg', 'RightLeg'];
 const axis = new THREE.Vector3(), pq = new THREE.Quaternion(), dq = new THREE.Quaternion();
 
 // Source = one GLB prepared for cloning. The built-in zombie keeps its original bone-layered animation;
 // extra zombies from public/characters/manifest.json can bring their own walk / run / attack / death clips.
-function builtinSource() {
-  // Geometry and bone hierarchy are generated in JavaScript: no zombie GLB download.
-  return { src: createScaryZombie(), clip: null, mat: null, senior: null, brute: null, drop: .03, scale: 1.6, clips: null, weight: 2 };
+function builtinSource(g) {
+  const src = rig(g, 3.2, BIPED, .3);
+  let mat; src.traverse(o => { if (o.isMesh) mat = o.material });
+  const senior = mat.clone(); senior.color.setHex(0xff7a6a);
+  return { src, clip: null, mat, senior, drop: 0, scale: 1, clips: null, weight: 2 };
 }
 function variantSource(g, cfg) {
   const c = prepareCharacter(g, cfg);
   const senior = c.material.clone(); senior.color.multiply(new THREE.Color(1, .55, .5));
-  const brute = c.material.clone(); brute.color.multiply(new THREE.Color(.58, .34, .22));
-  return { src: c.scene, clip: c.clips.idle, mat: c.material, senior, brute, drop: c.offsetY, scale: c.scale, clips: c.clips, weight: c.weight };
+  return { src: c.scene, clip: c.clips.idle, mat: c.material, senior, drop: c.offsetY, scale: c.scale, clips: c.clips, weight: c.weight };
 }
 const ACTS = ['idle', 'walk', 'run', 'attack', 'death'];
 function makeSlot(S, i) {
@@ -53,12 +56,12 @@ function buildSlots(sources) {
 
 export function loadZombie() {
   const t = track('zombie', 595196);
-  const primary = Promise.resolve(builtinSource());
+  const primary = new Promise(res => new GLTFLoader().load(ZOMBIE_URL, res, t.progress, e => { console.warn('Zombie model load failed, using built-in zombies', e); res(null) }));
   const extras = loadManifest().then(list => Promise.all(list.filter(c => !c.role || c.role === 'zombie').map(c =>
     loadModel(c.file).then(g => variantSource(g, c)).catch(e => { console.warn('Character ' + c.id + ' failed to load', e); return null }))));
-  Promise.all([primary, extras]).then(([base, vars]) => {
+  Promise.all([primary, extras]).then(([g, vars]) => {
     try {
-      const list = [base].concat(vars.filter(Boolean));
+      const list = (g ? [builtinSource(g)] : []).concat(vars.filter(Boolean));
       if (list.length) buildSlots(list);
     } catch (e) { console.warn('Zombie setup failed', e) } finally { t.finish() }
   });
@@ -98,10 +101,9 @@ export function poseZombie(z, i, dt) {
   const dead = z.state === 'down', chase = z.state === 'chase', run = chase && !z.attack;
   m.root.visible = true; m.blob.visible = !(dead && !m.acts); // the flat shadow would stand up with a falling body
   m.root.position.set(z.x, dead ? Math.min(.3, z.down) : 0, z.z);
-  m.root.scale.setScalar(z.kind === 'brute' ? 1.55 : SIZE); // brute is a larger heavy variant
-  const mat = z.kind === 'brute' ? m.brute : z.kind === 'senior' ? m.senior : m.mat;
-  m.root.scale.setScalar(z.kind === 'brute' ? 1.55 : SIZE);
-  if (mat) for (const o of m.meshes) o.material = mat;
+  m.root.scale.setScalar(SIZE); // every zombie is player-sized
+  const mat = z.kind === 'senior' ? m.senior : m.mat;
+  for (const o of m.meshes) o.material = mat;
   if (m.acts) return poseActs(z, m, dt, dead, chase);
   if (dead) { m.root.rotation.set(-Math.min(1.55, z.down * 5), z.a, 0); return } // fall on its back
 
