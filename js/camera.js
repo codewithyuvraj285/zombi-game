@@ -21,10 +21,13 @@ export function moveCamera(dt){
  state.camera.position.lerp(new THREE.Vector3(px+c[0]*cs+c[2]*sn,c[1],pz-c[0]*sn+c[2]*cs),k);
  state.aim.lerp(new THREE.Vector3(px+l[0]*cs+(state.orbit?0:l[2]*sn),l[1],pz+(state.orbit?0:l[2])),k);state.camera.lookAt(state.aim);
  const f=vw()<vh()?82:62;if(state.camera.fov!==f){state.camera.fov=f;state.camera.updateProjectionMatrix()}}
-export function footCamera(dt){if(fpsOn()){ // CLOSE view: camera sits at the hero's eyes and looks where you aim
- const p=state.man.position,sn=Math.sin(state.orbit),cs=Math.cos(state.orbit),pf=state.fpsPitch||0,cp=Math.cos(pf),y=2.85+p.y;
- state.camera.position.set(p.x,y,p.z);state.camera.lookAt(p.x-sn*cp,y+Math.sin(pf),p.z-cs*cp);
- if(state.camera.fov!==72){state.camera.fov=72;state.camera.updateProjectionMatrix()}return}
+export function footCamera(dt){if(fpsOn()){ // CLOSE/AIM is a third-person over-shoulder view: keep the complete hero visible
+ const p=state.man.position,sn=Math.sin(state.orbit),cs=Math.cos(state.orbit),pf=state.fpsPitch||0;
+ const k=1-Math.exp(-8*dt),camX=p.x+sn*3.9+cs*.72,camZ=p.z+cs*3.9-sn*.72;
+ state.camera.position.lerp(new THREE.Vector3(camX,2.35+p.y,camZ),k);
+ state.aim.lerp(new THREE.Vector3(p.x-sn*8,1.65+p.y+Math.sin(pf)*5,p.z-cs*8),k);
+ state.camera.lookAt(state.aim);
+ if(state.camera.fov!==66){state.camera.fov=66;state.camera.updateProjectionMatrix()}return}
  const p=state.man.position,k=1-Math.exp(-7*dt),sn=Math.sin(state.orbit),cs=Math.cos(state.orbit),ty=1.55+p.y*.25,tx=p.x+cs*.8,tz=p.z-sn*.8;let d=8.5;
  const at=()=>[tx+sn*Math.cos(state.pitch)*d,tz+cs*Math.cos(state.pitch)*d];
  if(state.openOn)while(d>3&&openHit(...at(),.3))d-=.5; // do not let the camera enter walls or trunks
