@@ -1,3 +1,4 @@
+import * as THREE from 'three';
 import { icon } from './icons.js';
 import { H, point } from './highway.js';
 import { state } from './state.js';
