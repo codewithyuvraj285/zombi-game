@@ -22,7 +22,7 @@ export function toggleSeat(){if(state.home||!state.running||state.paused)return;
 export function walkStep(dt){if(state.board)return boardStep(dt);const go=state.running&&!state.paused&&state.foot;
  if(state.home){state.man.visible=false;return}
  const k=(a,b)=>state.held[a]||state.held[b]?1:0;let x=state.jx+k('d','arrowright')-k('a','arrowleft'),y=state.jy+k('s','arrowdown')-k('w','arrowup'),n=Math.hypot(x,y);
- if(n>1){x/=n;y/=n;n=1}const move=go&&n>.12,fast=move&&!state.crawl&&!state.tired&&(state.runOn||state.held.shift||Math.hypot(state.jx,state.jy)>.95);
+ if(n>1){x/=n;y/=n;n=1}const move=go&&n>.12,fast=move&&!state.crawl&&(state.runOn||state.held.shift||Math.hypot(state.jx,state.jy)>.95);
  if(state.running&&!state.paused)vitals(fast,dt);
  if(go){if(move){const v=(state.crawl?1.6:fast?11:4.5)*dt,cs=Math.cos(state.orbit),sn=Math.sin(state.orbit),dx=x*cs+y*sn,dz=-x*sn+y*cs,p=state.man.position,indoors=state.garage.visible&&state.garage.position.z<1;
    let nx=THREE.MathUtils.clamp(p.x+dx*v,indoors?-18.5:-9,indoors?18.5:10),nz=THREE.MathUtils.clamp(p.z+dz*v,-16,27);

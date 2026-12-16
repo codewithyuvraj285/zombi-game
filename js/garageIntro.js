@@ -59,6 +59,6 @@ export function garageTick(dt) {
   if (!gi.told) { gi.told = true; say('SHUTTER OPEN · press GAS to drive out') }
   // out of the garage (past the shutter) -> the garage intro is over, the village fight starts
   state.garage.worldToLocal(v.copy(o.position));
-  if (v.z < -27) { state.gi = null; state.speed = state.vx = state.vz = 0; zReset(); emit('garage:exit') }
+  if (v.z < -27) { state.gi = null; zReset(); emit('garage:exit') }
   return false;
 }

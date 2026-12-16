@@ -2,8 +2,8 @@
 // with zombieModel.js so the existing walk/chase/attack/death animation code still works.
 import * as THREE from 'three';
 
-const mat = (color, roughness=.9, emissive=0) => new THREE.MeshStandardMaterial({
-  color, roughness, metalness:0, emissive, emissiveIntensity: emissive ? 1.4 : 0
+const mat = (color, roughness=.9, emissive=0) => new THREE.MeshToonMaterial({
+  color, emissive, emissiveIntensity: emissive ? 1.4 : 0
 });
 const skin = mat(0x65745a), darkSkin = mat(0x303b31), cloth = mat(0x292d36),
   torn = mat(0x51403b), bone = mat(0xc9c4a5), eye = mat(0xff3020,.35,0x9b0800),
@@ -111,7 +111,7 @@ export function createProceduralHero() {
   const hips=bone('Hips',null,0,.88,0), spine=bone('Spine',hips,0,.08,0), head=bone('Head',spine,0,.52,0);
   bone('HeadEnd',head,0,.34,0);
 
-  const material=(color,roughness=.82,metalness=0)=>new THREE.MeshStandardMaterial({color,roughness,metalness});
+  const material=(color,roughness=.82,metalness=0)=>new THREE.MeshToonMaterial({color});
   const hoodie=material(0xff5836,.92), hoodShade=material(0xe94b2d,.95), seam=material(0xc83f28), fabricLight=material(0xff7658,.96), fabricShade=material(0xe84a30,.98),
     cord=material(0x17191d,.72), black=material(0x111318,.9), pants=material(0x17191e,.94),
     pantsLight=material(0x24272d,.9), skin=material(0xb77b61,.82), skinLight=material(0xc98e73,.8),
@@ -119,14 +119,14 @@ export function createProceduralHero() {
     white=material(0xf4f4f1,.48), rubber=material(0x303238,.9), eyeWhite=material(0xe9e7df,.5),
     iris=material(0x4c5d69,.35), pupil=material(0x101419,.25), metal=material(0x777d83,.38,.55);
   const mesh=(p,g,m,x=0,y=0,z=0,sx=1,sy=1,sz=1)=>{const o=new THREE.Mesh(g,m);o.position.set(x,y,z);o.scale.set(sx,sy,sz);o.castShadow=true;o.receiveShadow=true;p.add(o);return o};
-  const sphere=(p,m,x,y,z,sx,sy,sz,seg=28)=>mesh(p,new THREE.SphereGeometry(1,seg,Math.max(16,Math.floor(seg*.7))),m,x,y,z,sx,sy,sz);
-  const tube=(p,points,r,m,segments=24)=>{const curve=new THREE.CatmullRomCurve3(points.map(v=>new THREE.Vector3(...v)));return mesh(p,new THREE.TubeGeometry(curve,segments,r,8,false),m)};
-  const rod=(p,m,a,b,r1,r2=r1,radial=16)=>{const A=new THREE.Vector3(...a),C=new THREE.Vector3(...b),d=C.clone().sub(A);const o=mesh(p,new THREE.CylinderGeometry(r2,r1,d.length(),radial,1),m,...A.clone().add(C).multiplyScalar(.5).toArray());o.quaternion.setFromUnitVectors(new THREE.Vector3(0,1,0),d.normalize());return o};
+  const sphere=(p,m,x,y,z,sx,sy,sz,seg=28)=>{const n=Math.min(seg,18);return mesh(p,new THREE.SphereGeometry(1,n,Math.max(10,Math.floor(n*.7))),m,x,y,z,sx,sy,sz)};
+  const tube=(p,points,r,m,segments=24)=>{const curve=new THREE.CatmullRomCurve3(points.map(v=>new THREE.Vector3(...v)));return mesh(p,new THREE.TubeGeometry(curve,Math.min(segments,16),r,5,false),m)};
+  const rod=(p,m,a,b,r1,r2=r1,radial=16)=>{const A=new THREE.Vector3(...a),C=new THREE.Vector3(...b),d=C.clone().sub(A);const o=mesh(p,new THREE.CylinderGeometry(r2,r1,d.length(),Math.min(radial,12),1),m,...A.clone().add(C).multiplyScalar(.5).toArray());o.quaternion.setFromUnitVectors(new THREE.Vector3(0,1,0),d.normalize());return o};
   const rounded=(p,m,x,y,z,w,h,d,r=.035)=>{const g=new THREE.BoxGeometry(w,h,d,3,3,2);const o=mesh(p,g,m,x,y,z);o.geometry.computeVertexNormals();return o};
 
   // Waist, natural torso taper and a softly shaped sweatshirt rather than a cube.
   sphere(hips,pants,0,-.015,0,.255,.16,.19,28);
-  const torso=mesh(spine,new THREE.CylinderGeometry(.255,.29,.64,72,32,true),hoodie,0,.19,0);
+  const torso=mesh(spine,new THREE.CylinderGeometry(.255,.29,.64,24,8,true),hoodie,0,.19,0);
   torso.geometry.computeVertexNormals();
   sphere(spine,hoodie,0,.49,0,.285,.16,.205,32);
   sphere(spine,hoodie,0,-.105,0,.292,.105,.205,32);

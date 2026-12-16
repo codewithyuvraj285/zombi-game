@@ -39,6 +39,9 @@ export function drawRadar(dt,phi){state.radA+=dt;const W=state.rc.width,c=W/2,R=
  for(const o of state.lootObjs.values()){const L=o.L;if(L.type==='knife'&&state.inv.knife)continue;const ox=L.x-f.x,oz=L.z-f.z;if(Math.hypot(ox,oz)>rng)continue;const x=X(ox,oz),y=Y(ox,oz);state.rg.fillStyle=L.type==='ammo'?'#6dff8a':L.type==='knife'?'#ff5a4a':'#ffc24d';state.rg.beginPath();state.rg.moveTo(x,y-5);state.rg.lineTo(x+4,y);state.rg.lineTo(x,y+5);state.rg.lineTo(x-4,y);state.rg.fill()}
  // garage + medicine objective / exit navigation
  const drawObjective=(p,color,label)=>{if(!p)return;const ox=p.x-f.x,oz=p.z-f.z;if(Math.hypot(ox,oz)>rng)return;const x=X(ox,oz),y=Y(ox,oz);state.rg.strokeStyle=color;state.rg.lineWidth=2.5;state.rg.beginPath();state.rg.moveTo(c,c);state.rg.lineTo(x,y);state.rg.stroke();state.rg.fillStyle=color;state.rg.beginPath();state.rg.arc(x,y,5.5,0,7);state.rg.fill();state.rg.font='bold 10px Arial';state.rg.textAlign='center';state.rg.textBaseline='bottom';state.rg.fillText(label,x,y-8)};
+ if(state.inv&&state.inv.med&&!state.gi&&state.guild&&state.guild.visible)drawObjective(state.guild.position,'#4de0c0','GUILD');
+ let nearestGun=null,nearestGunD=rng;for(const o of state.lootObjs.values()){const L=o.L;if(L.type==='ammo'||L.type==='knife')continue;const d=Math.hypot(L.x-f.x,L.z-f.z);if(d<nearestGunD){nearestGunD=d;nearestGun=L}}
+ if(nearestGun)drawObjective(nearestGun,'#ffc24d','GUN');
  if(state.garage)drawObjective(state.garage.position,'#63c8ff','GARAGE');
  if(state.gi&&state.inv.med){const exit=state.garage.localToWorld(new THREE.Vector3(0,0,-27));drawObjective(exit,'#ffd34d','EXIT');}
  else if(state.med&&state.med.visible&&!state.inv.med)drawObjective(state.med.position,'#56ff83','MEDICINE');
