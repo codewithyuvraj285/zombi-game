@@ -36,7 +36,9 @@ const RT = {
   promptT: 0,
   saveT: 0,
   lastTrack: '',
-  evac: null
+  evac: null,
+  garageAnchor: null,
+  garageYaw: 0
 };
 
 let M = {};
@@ -585,6 +587,7 @@ function updateMissionProgress() {
 
 function markerFor() {
   const id = activeId();
+  if (id === 1 && missionProgress(1).escaped) { const gm = guildMarker(); return { x: gm.x, z: gm.z, color: 0x4de0c0 }; }
   if (id === 3) {
     let best = null, bd = 1e9;
     const f = focus();
@@ -795,8 +798,35 @@ export function bootRPG() {
   // Garage escape: the existing garage intro reports when the truck has driven out.
   on('garage:exit', () => {
     if (activeId() !== 1) return;
-    setProgress(1, 'med', true);
-    completeMission(1);
+    setProgress(1, 'med', !!(state.inv && state.inv.med));
+    setProgress(1, 'escaped', true);
+    state.rpgNoZombies = false;
+    say('GARAGE ESCAPED · deliver the medicine to Adventurer Guild');
+    toast('MEDICINE SECURED · follow the gold guild beacon', 'good');
+    paintTracker(true);
+  });
+
+  // First-contract death is a checkpoint reset, not a game-over: return to the
+  // original garage and retain the medicine if it was already collected.
+  on('player:death', () => {
+    if (activeId() !== 1 || !RT.garageAnchor) return;
+    state.deathHandled = true;
+    state.gameOver = false; state.running = true; state.paused = false;
+    state.hp = 100; state.st = 100; state.tired = false; state.calm = 0;
+    state.speed = state.vx = state.vz = state.steer = 0;
+    state.fps = false; state.foot = true; state.ride = state.player;
+    state.player.position.copy(RT.garageAnchor);
+    state.yaw = RT.garageYaw;
+    state.player.rotation.y = Math.PI + state.yaw;
+    state.player.visible = true; state.man.visible = true;
+    state.rpgNoZombies = true; zHide();
+    garageStart();
+    showVitals(); ui();
+    say(state.inv && state.inv.med
+      ? 'You were rescued. The medicine is safe. Return to the guild!'
+      : 'You were rescued. Find the green medicine in the garage again.');
+    toast('RESPAWNED AT STARTING GARAGE', 'info');
+    try { commit(); } catch (e) {}
   });
 
   bootGuild();
@@ -806,6 +836,7 @@ export function bootRPG() {
 export function rpgStart() {
   if (!RT.ready) return;
   save = getSave();
+  if (!RT.garageAnchor) { RT.garageAnchor = state.player.position.clone(); RT.garageYaw = state.yaw || 0; }
   RT.started = true;
   clearEntities();
   applyInventory();
