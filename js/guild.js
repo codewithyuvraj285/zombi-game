@@ -6,7 +6,7 @@ import { state } from './state.js';
 import { point } from './highway.js';
 import { addInteraction } from './interact.js';
 import {
-  allMissions, acceptMission, failMission, missionStatus, missionProgress,
+  allMissions, acceptMission, failMission, completeMission, missionStatus, missionProgress,
   activeId, completedCount, missionSummary, MISSION_COUNT, onMission
 } from './missions.js';
 
@@ -344,6 +344,7 @@ export function bootGuild() {
       const p = state.man.position;
       const npcWorld = new THREE.Vector3();
       G.npc.getWorldPosition(npcWorld);
+      if (near(p, npcWorld, 3.6) && activeId() === 1 && state.inv && state.inv.med && missionProgress(1).escaped) return 'DELIVER MEDICINE TO GUILD';
       if (near(p, npcWorld, 3.6)) return 'TALK TO RECEPTIONIST MIRA';
       const boardWorld = new THREE.Vector3();
       G.board.getWorldPosition(boardWorld);
@@ -353,6 +354,11 @@ export function bootGuild() {
     run() {
       const p = state.man.position, npcWorld = new THREE.Vector3(), boardWorld = new THREE.Vector3();
       G.npc.getWorldPosition(npcWorld); G.board.getWorldPosition(boardWorld);
+      if (near(p, npcWorld, 3.6) && activeId() === 1 && state.inv && state.inv.med && missionProgress(1).escaped) {
+        state.inv.med = false;
+        completeMission(1);
+        return true;
+      }
       if (near(p, npcWorld, 3.6)) openReceptionistDialogue();
       else if (near(p, boardWorld, 3.8)) openGuildUI();
       return true;
