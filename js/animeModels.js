@@ -102,30 +102,146 @@ export function addCuteHeroDetails(head) {
 
 
 // Detailed lightweight procedural survivor hero.
+// High-detail, reference-shaped survivor. Dense smooth geometry is concentrated on
+// the face, hands, hoodie folds and footwear; the rig names stay compatible with animation.js.
 export function createProceduralHero() {
-  const root=new THREE.Group();root.name='ProceduralOrangeHoodieHero';const B={};
+  const root=new THREE.Group(); root.name='ProceduralOrangeHoodieHero';
+  const B={};
   const bone=(n,p,x,y,z)=>{const b=new THREE.Bone();b.name=n;b.position.set(x,y,z);(p||root).add(b);B[n]=b;return b};
-  const hips=bone('Hips',null,0,.88,0),spine=bone('Spine',hips,0,.08,0),head=bone('Head',spine,0,.52,0);bone('HeadEnd',head,0,.34,0);
-  const mat=(c,r=.85)=>new THREE.MeshStandardMaterial({color:c,roughness:r});
-  const orange=mat(0xff552e),orangeDark=mat(0xd83b24),black=mat(0x101116),pants=mat(0x17191f),skin=mat(0xc98e70),white=mat(0xf1f2f4,.55),sole=mat(0x343943),hair=mat(0x17151a),eye=mat(0xf8f8f5,.4);
+  const hips=bone('Hips',null,0,.88,0), spine=bone('Spine',hips,0,.08,0), head=bone('Head',spine,0,.52,0);
+  bone('HeadEnd',head,0,.34,0);
+
+  const material=(color,roughness=.82,metalness=0)=>new THREE.MeshStandardMaterial({color,roughness,metalness});
+  const hoodie=material(0xff5836,.92), hoodShade=material(0xe94b2d,.95), seam=material(0xc83f28),
+    cord=material(0x17191d,.72), black=material(0x111318,.9), pants=material(0x17191e,.94),
+    pantsLight=material(0x24272d,.9), skin=material(0xb77b61,.82), skinLight=material(0xc98e73,.8),
+    mask=material(0x080a0e,.98), hair=material(0x171417,.9), hairHi=material(0x292329,.85),
+    white=material(0xf4f4f1,.48), rubber=material(0x303238,.9), eyeWhite=material(0xe9e7df,.5),
+    iris=material(0x4c5d69,.35), pupil=material(0x101419,.25), metal=material(0x777d83,.38,.55);
   const mesh=(p,g,m,x=0,y=0,z=0,sx=1,sy=1,sz=1)=>{const o=new THREE.Mesh(g,m);o.position.set(x,y,z);o.scale.set(sx,sy,sz);o.castShadow=true;o.receiveShadow=true;p.add(o);return o};
-  const sph=(p,m,x,y,z,sx,sy,sz)=>mesh(p,new THREE.SphereGeometry(1,16,12),m,x,y,z,sx,sy,sz);
-  const rod=(p,m,a,b,r)=>{const A=new THREE.Vector3(...a),C=new THREE.Vector3(...b),d=C.clone().sub(A),o=mesh(p,new THREE.CylinderGeometry(r,r,d.length(),9),m,...A.clone().add(C).multiplyScalar(.5).toArray());o.quaternion.setFromUnitVectors(new THREE.Vector3(0,1,0),d.normalize());return o};
-  sph(spine,orange,0,.18,0,.29,.38,.19);sph(spine,orangeDark,0,.43,-.015,.245,.12,.19);
-  mesh(spine,new THREE.BoxGeometry(.34,.12,.025),orangeDark,0,-.02,.19,.9,1,.5);
-  sph(head,orange,0,.04,-.095,.285,.34,.25);sph(head,skin,0,.055,.105,.205,.245,.17);
-  mesh(head,new THREE.BoxGeometry(.31,.17,.035),black,0,-.075,.255,.95,1,.55);
-  sph(head,hair,0,.28,-.005,.22,.12,.18);
-  for(const s of [-1,1]){sph(head,eye,s*.083,.105,.258,.055,.075,.025);sph(head,black,s*.083,.105,.282,.022,.05,.012);sph(head,white,s*.075,.13,.294,.012,.016,.006);sph(head,hair,s*.11,.29,.04,.09,.1,.1)}
-  for(let i=-2;i<=2;i++){const t=mesh(head,new THREE.ConeGeometry(.055,.16,6),hair,i*.075,.32,.08);t.rotation.z=-i*.18}
-  const rim=mesh(head,new THREE.TorusGeometry(.245,.035,8,24,Math.PI),orange,0,.06,.13);rim.rotation.z=Math.PI;
-  for(const s of [-1,1])rod(spine,black,[s*.075,.34,.19],[s*.065,.06,.205],.009);
-  for(const side of ['Left','Right']){const sign=side==='Left'?-1:1,arm=bone(side+'Arm',spine,sign*.29,.31,0),fore=bone(side+'ForeArm',arm,sign*.015,-.31,.015),hand=bone(side+'Hand',fore,sign*.01,-.28,.015);
-    sph(arm,orange,sign*.015,-.14,0,.105,.2,.12);sph(fore,orange,sign*.005,-.13,0,.085,.19,.095);sph(hand,skin,0,-.025,.015,.075,.09,.065);
-    for(let f=0;f<4;f++)sph(hand,skin,sign*(f-1.5)*.028,-.105,.035,.018,.055,.018)}
-  for(const side of ['Left','Right']){const sign=side==='Left'?-1:1,x=sign*.14,upper=bone(side+'UpLeg',hips,x,-.08,0),lower=bone(side+'Leg',upper,0,-.39,0),foot=bone(side+'Foot',lower,0,-.35,.015),ball=bone(side+'Ball',foot,0,-.055,.11);
-    sph(upper,pants,0,-.18,0,.13,.24,.13);sph(lower,pants,0,-.16,0,.105,.23,.11);
-    mesh(foot,new THREE.BoxGeometry(.19,.105,.32),white,0,-.01,.075);mesh(foot,new THREE.BoxGeometry(.195,.035,.33),sole,0,-.06,.075);
-    for(let k=0;k<3;k++)rod(foot,white,[-.06+k*.06,.035,.16],[-.04+k*.06,-.005,.02],.008);sph(ball,white,0,0,.015,.07,.04,.06)}
-  root.updateMatrixWorld(true);return {root,bones:B};
+  const sphere=(p,m,x,y,z,sx,sy,sz,seg=28)=>mesh(p,new THREE.SphereGeometry(1,seg,Math.max(16,Math.floor(seg*.7))),m,x,y,z,sx,sy,sz);
+  const tube=(p,points,r,m,segments=24)=>{const curve=new THREE.CatmullRomCurve3(points.map(v=>new THREE.Vector3(...v)));return mesh(p,new THREE.TubeGeometry(curve,segments,r,8,false),m)};
+  const rod=(p,m,a,b,r1,r2=r1,radial=16)=>{const A=new THREE.Vector3(...a),C=new THREE.Vector3(...b),d=C.clone().sub(A);const o=mesh(p,new THREE.CylinderGeometry(r2,r1,d.length(),radial,1),m,...A.clone().add(C).multiplyScalar(.5).toArray());o.quaternion.setFromUnitVectors(new THREE.Vector3(0,1,0),d.normalize());return o};
+  const rounded=(p,m,x,y,z,w,h,d,r=.035)=>{const g=new THREE.BoxGeometry(w,h,d,3,3,2);const o=mesh(p,g,m,x,y,z);o.geometry.computeVertexNormals();return o};
+
+  // Waist, natural torso taper and a softly shaped sweatshirt rather than a cube.
+  sphere(hips,pants,0,-.015,0,.255,.16,.19,28);
+  const torso=mesh(spine,new THREE.CylinderGeometry(.255,.29,.64,40,12,true),hoodie,0,.19,0);
+  torso.geometry.computeVertexNormals();
+  sphere(spine,hoodie,0,.49,0,.285,.16,.205,32);
+  sphere(spine,hoodie,0,-.105,0,.292,.105,.205,32);
+  // Hem ribbing and fine parallel stitching.
+  rounded(spine,hoodie,0,-.13,.004,.55,.085,.39,.04);
+  for(let y of [-.165,-.145,-.125]) tube(spine,[[-.265,y,.13],[-.19,y,.183],[0,y,.198],[.19,y,.183],[.265,y,.13]],.0028,seam,32);
+  // Kangaroo pocket, curved top opening and double-stitched outline.
+  const pocket=rounded(spine,hoodie,0,.005,.195,.34,.17,.035,.035);
+  pocket.rotation.x=-.08;
+  tube(spine,[[-.17,.07,.216],[-.13,.105,.222],[0,.11,.225],[.13,.105,.222],[.17,.07,.216]],.004,seam,24);
+  tube(spine,[[-.17,.07,.215],[-.14,-.055,.215],[0,-.075,.216],[.14,-.055,.215],[.17,.07,.215]],.0028,hoodShade,28);
+  // Hood volume behind the head, inner lining, seams and gathered folds.
+  sphere(spine,hoodie,0,.59,-.105,.30,.34,.19,36);
+  sphere(spine,hoodShade,0,.60,-.055,.255,.295,.155,32);
+  tube(spine,[[-.22,.48,-.01],[-.25,.62,.005],[-.19,.82,.0],[0,.91,-.01],[.19,.82,0],[.25,.62,.005],[.22,.48,-.01]],.012,seam,48);
+  for(let s of [-1,1]){
+    tube(spine,[[s*.23,.48,.01],[s*.26,.59,.02],[s*.22,.72,.015],[s*.16,.82,0]],.006,hoodShade,24);
+    tube(spine,[[s*.25,.54,-.02],[s*.28,.66,-.06],[s*.22,.78,-.08]],.008,hoodie,20);
+  }
+  // Neck and realistic head silhouette.
+  sphere(spine,skin,0,.53,.005,.105,.14,.105,24);
+  sphere(head,skin,0,.045,.012,.205,.265,.178,36);
+  sphere(head,skinLight,0,-.045,.11,.155,.12,.09,28);
+  for(const s of [-1,1]){
+    sphere(head,skin,s*.198,.025,0,.045,.075,.035,20);
+    sphere(head,skinLight,s*.21,.025,.022,.022,.038,.018,16);
+    // Eye sockets, eyelids, sclera, iris, pupils and catchlights.
+    sphere(head,hoodShade,s*.083,.095,.16,.073,.067,.026,24);
+    sphere(head,eyeWhite,s*.083,.095,.18,.055,.047,.018,24);
+    sphere(head,iris,s*.083,.094,.196,.027,.035,.012,20);
+    sphere(head,pupil,s*.083,.094,.206,.014,.025,.008,16);
+    sphere(head,white,s*.074,.111,.214,.008,.01,.005,12);
+    tube(head,[[s*.145,.13,.17],[s*.11,.151,.18],[s*.075,.154,.18],[s*.035,.135,.17]],.006,hairHi,16);
+    tube(head,[[s*.14,.06,.172],[s*.09,.045,.18],[s*.04,.055,.18]],.004,skin,12);
+  }
+  // Mask with curved profile, nose bridge and subtle fabric seams.
+  sphere(head,mask,0,-.075,.151,.158,.12,.048,32);
+  tube(head,[[-.15,-.045,.17],[-.1,-.145,.18],[0,-.17,.19],[.1,-.145,.18],[.15,-.045,.17]],.003,black,28);
+  tube(head,[[-.13,-.11,.188],[-.07,-.13,.197],[0,-.135,.2],[.07,-.13,.197],[.13,-.11,.188]],.002,hoodShade,24);
+  // Dense layered wavy hair fringe and curls visible inside the hood.
+  sphere(head,hair,0,.235,-.015,.205,.105,.17,32);
+  for(let i=0;i<13;i++){
+    const x=(i-6)*.028, y=.205+Math.sin(i*1.7)*.022, z=.11+Math.cos(i*.8)*.025;
+    const curl=sphere(head,i%3===0?hairHi:hair,x,y,z,.034,.052,.035,16);
+    curl.rotation.z=(i-6)*-.055;
+  }
+  for(let s of [-1,1]) for(let i=0;i<4;i++){
+    const x=s*(.17+i*.006),y=.18-i*.045;
+    sphere(head,hair,x,y,.005,.035,.045,.055,16);
+  }
+  // Hoodie drawstrings, metal eyelets and end caps.
+  for(let s of [-1,1]){
+    const x=s*.065;
+    const eyelet=mesh(spine,new THREE.TorusGeometry(.012,.003,8,18),metal,x,.43,.207);eyelet.rotation.x=Math.PI/2;
+    tube(spine,[[x,.42,.212],[x+s*.004,.30,.225],[x+s*.006,.12,.226],[x+s*.004,-.005,.224]],.008,cord,28);
+    sphere(spine,black,x+s*.004,-.012,.224,.011,.018,.011,12);
+  }
+  // Sleeves are rigged in upper/lower sections, with tapered shapes and cuff ribbing.
+  const arms={};
+  for(const side of ['Left','Right']){
+    const s=side==='Left'?-1:1;
+    const arm=bone(side+'Arm',spine,s*.285,.34,0), fore=bone(side+'ForeArm',arm,s*.015,-.31,.012), hand=bone(side+'Hand',fore,s*.005,-.285,.018);
+    arms[side]={arm,fore,hand};
+    const upper=sphere(arm,hoodie,s*.005,-.145,-.005,.112,.205,.115,28);
+    upper.rotation.z=-s*.12;
+    rod(arm,hoodie,[s*.005,-.08,0],[s*.018,-.32,.012],.105,.079,24);
+    rod(fore,hoodie,[0,-.045,0],[s*.005,-.235,.012],.079,.061,24);
+    // Cuff with several close rib lines.
+    rod(fore,hoodie,[s*.005,-.245,.012],[s*.005,-.315,.012],.064,.064,20);
+    for(let j=0;j<3;j++) tube(fore,[[s*-.047,-.26-j*.018,.025],[0,-.26-j*.018,.065],[s*.047,-.26-j*.018,.025]],.0025,hoodShade,12);
+    // Anatomical wrist, palm, thumb and five individually modelled fingers.
+    sphere(hand,skin,0,-.035,.02,.065,.075,.047,24);
+    for(let f=0;f<4;f++){
+      const fx=(f-1.5)*.027, len=[.073,.088,.083,.067][f];
+      rod(hand,skin,[fx,-.075,.027],[fx+s*.004,-.075-len,.03],.012,.009,12);
+      sphere(hand,skin,fx+s*.004,-.075-len,.03,.010,.012,.01,12);
+      // Fingernail inset.
+      sphere(hand,skinLight,fx+s*.004,-.075-len*.72,.039,.005,.012,.003,10);
+    }
+    rod(hand,skin,[s*-.055,-.02,.02],[s*-.085,-.075,.045],.016,.012,12);
+    sphere(hand,skin,s*-.085,-.075,.045,.012,.014,.012,12);
+  }
+  // Tailored black trousers: separate thighs, knees, calves, ankle cuffs and seam piping.
+  const legs={};
+  for(const side of ['Left','Right']){
+    const s=side==='Left'?-1:1,x=s*.14;
+    const upper=bone(side+'UpLeg',hips,x,-.08,0),lower=bone(side+'Leg',upper,0,-.39,0),foot=bone(side+'Foot',lower,0,-.35,.015),ball=bone(side+'Ball',foot,0,-.055,.11);
+    legs[side]={upper,lower,foot,ball};
+    sphere(upper,pants,0,-.16,0,.132,.225,.13,28);
+    rod(upper,pants,[0,-.08,0],[0,-.39,0],.125,.102,24);
+    sphere(lower,pants,0,-.07,0,.105,.13,.108,24);
+    rod(lower,pants,[0,-.07,0],[0,-.34,.005],.102,.079,24);
+    // Knee shaping and stitched side seam.
+    sphere(lower,pantsLight,0,-.105,.075,.072,.065,.018,20);
+    tube(upper,[[s*.105,-.04,.055],[s*.112,-.2,.06],[s*.095,-.34,.055]],.0025,pantsLight,20);
+    tube(lower,[[s*.075,-.03,.045],[s*.078,-.18,.045],[s*.07,-.31,.04]],.002,pantsLight,18);
+    sphere(lower,pants,0,-.34,.005,.085,.065,.09,20);
+    // Shoe silhouette, rubber outsole, midsole, toe cap, tongue and lace eyelets.
+    rounded(foot,rubber,0,-.052,.085,.205,.075,.36,.035);
+    rounded(foot,white,0,-.018,.09,.205,.075,.35,.035);
+    sphere(foot,white,0,.002,.205,.099,.055,.13,24);
+    rounded(foot,white,0,.028,-.015,.12,.085,.19,.025);
+    rounded(foot,rubber,0,-.073,.085,.212,.028,.37,.012);
+    rounded(foot,white,0,.035,.045,.09,.018,.16,.01);
+    // tongue and lace rows.
+    rounded(foot,white,0,.045,.035,.075,.025,.18,.012);
+    for(let l=0;l<5;l++){
+      const z=.13-l*.047;
+      tube(foot,[[-.043,.05,z-.018],[0,.063,z],[.043,.05,z+.018]],.004,white,10);
+      sphere(foot,metal,-.047,.05,z,.005,.005,.005,8);sphere(foot,metal,.047,.05,z,.005,.005,.005,8);
+    }
+    // Side stripe details on each shoe.
+    tube(foot,[[-.095,.012,.16],[-.105,.018,.08],[-.09,.02,.005],[-.07,.018,-.06]],.009,rubber,20);
+    tube(foot,[[.095,.012,.16],[.105,.018,.08],[.09,.02,.005],[.07,.018,-.06]],.009,rubber,20);
+  }
+  root.updateMatrixWorld(true);
+  return {root,bones:B};
 }
