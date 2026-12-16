@@ -133,7 +133,7 @@ export function seatSwap(){
   if(!boardOut(state.ride)){say('DOOR BLOCKED');return}
   levelOut(state.ride);state.foot=true;stop()}}
 function stop(){state.speed=state.vx=state.vz=state.steer=state.orbit=state.gas=state.brk=0;release();ui()}
-export function driveCar(dt){const car=state.ride,f=()=>[-Math.sin(state.yaw),-Math.cos(state.yaw)];let [fx,fz]=f(),vf=state.vx*fx+state.vz*fz,vl=state.vx*-fz+state.vz*fx;
+export function driveCar(dt){const car=state.ride;if(!car)return;car.userData=car.userData||{};car.userData.wheels=car.userData.wheels||[];car.userData.front=car.userData.front||[];state.keys=state.keys||{};state.held=state.held||{};state.keys.gas=!!(state.keys.gas||state.held.w||state.held.arrowup);state.keys.brake=!!(state.keys.brake||state.held.s||state.held.arrowdown);state.keys.left=!!(state.keys.left||state.held.a||state.held.arrowleft);state.keys.right=!!(state.keys.right||state.held.d||state.held.arrowright);const f=()=>[-Math.sin(state.yaw),-Math.cos(state.yaw)];let [fx,fz]=f(),vf=state.vx*fx+state.vz*fz,vl=state.vx*-fz+state.vz*fx;
  pedals(dt);
  const rough=gap(car.position.x,car.position.z)>10;
  if(state.keys.brake)vf=vf>.5?Math.max(0,vf-28*state.brk*dt):Math.max(-9,vf-8*state.brk*dt);else if(state.keys.gas)vf+=15*state.gas*Math.max(0,1-vf/(rough?20:33))*dt;else vf-=Math.sign(vf)*Math.min(Math.abs(vf),1.6*dt);
