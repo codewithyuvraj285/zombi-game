@@ -20,7 +20,7 @@ function setupProceduralAvatar() {
   const wa=state.mixer.clipAction(walk),ia=state.mixer.clipAction(idle);wa.play();ia.play();ia.setEffectiveWeight(1);wa.setEffectiveWeight(0);
   state.AC.idle=ia;state.AC.walk=wa;state.AW={idle:1,walk:0};
   state.adjust=['Head','Spine','LeftUpLeg','LeftLeg','RightUpLeg','RightLeg','LeftArm','LeftForeArm','LeftHand','RightArm','RightForeArm','RightHand'].map(n=>({b:B[n],q:B[n].quaternion.clone()}));
-  state.runW=state.airW=0;state.avatar=sc;state.pivot=new THREE.Group();state.pivot.add(sc);state.man.add(state.pivot);
+  state.runW=state.airW=0;state.avatar=sc;state.pivot=new THREE.Group();state.pivot.add(sc);state.man.add(state.pivot);if(state.hold)state.pivot.add(state.hold);
   state.pivot.position.y=.02;state.crawlW=state.crawlT=0;state.body.visible=false;state.mixer.update(0);
 }
 
@@ -82,7 +82,7 @@ export function solveArm(side,target,pole){const up=state.bones[side+'Arm'],fo=s
  state._pp.copy(pole).addScaledVector(state._dir,-pole.dot(state._dir)).normalize();state._E.copy(state._S).addScaledVector(state._dir,x).addScaledVector(state._pp,h);state._T.copy(state._S).addScaledVector(state._dir,d);
  aimBone(up,fo,state._E);aimBone(fo,ha,state._T)}
 export function setCurl(on,amt=1){if(on===false&&!state.curled)return;for(const b of state.curlBones){if(on){state.curlQ.setFromAxisAngle(state.curlAxis,b.userData.curl*amt*(b.name.startsWith('Left')?1:1));b.quaternion.copy(b.userData.bq).multiply(state.curlQ)}else b.quaternion.copy(b.userData.bq)}state.curled=!!on}
-export function updateHold(dt,move,fast){const w=state.cur&&state.WS[state.cur];const show=!!w&&state.foot&&state.openOn&&state.man.visible&&!(state.crawlW>.2)&&!fpsOn();state.hold.visible=show;if(!show){if(state.curled)setCurl(false);return}
+export function updateHold(dt,move,fast){const w=state.cur&&state.WS[state.cur];const show=!!w&&state.foot&&state.openOn&&state.man.visible&&!fpsOn();state.hold.visible=show;if(!show){if(state.curled)setCurl(false);return}
  state.bobT+=dt*(move?(fast?12:7.5):1.6);const bob=move?Math.sin(state.bobT)*(fast?.016:.008):Math.sin(state.bobT)*.003;
  let [x,y,z]=w.hold,rx=0,ry=0,rz=0;
  if(fast){y-=.05;rx+=.22;x+=.03}
