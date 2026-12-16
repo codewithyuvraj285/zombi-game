@@ -112,7 +112,7 @@ export function createProceduralHero() {
   bone('HeadEnd',head,0,.34,0);
 
   const material=(color,roughness=.82,metalness=0)=>new THREE.MeshStandardMaterial({color,roughness,metalness});
-  const hoodie=material(0xff5836,.92), hoodShade=material(0xe94b2d,.95), seam=material(0xc83f28),
+  const hoodie=material(0xff5836,.92), hoodShade=material(0xe94b2d,.95), seam=material(0xc83f28), fabricLight=material(0xff7658,.96), fabricShade=material(0xe84a30,.98),
     cord=material(0x17191d,.72), black=material(0x111318,.9), pants=material(0x17191e,.94),
     pantsLight=material(0x24272d,.9), skin=material(0xb77b61,.82), skinLight=material(0xc98e73,.8),
     mask=material(0x080a0e,.98), hair=material(0x171417,.9), hairHi=material(0x292329,.85),
@@ -126,10 +126,22 @@ export function createProceduralHero() {
 
   // Waist, natural torso taper and a softly shaped sweatshirt rather than a cube.
   sphere(hips,pants,0,-.015,0,.255,.16,.19,28);
-  const torso=mesh(spine,new THREE.CylinderGeometry(.255,.29,.64,40,12,true),hoodie,0,.19,0);
+  const torso=mesh(spine,new THREE.CylinderGeometry(.255,.29,.64,72,32,true),hoodie,0,.19,0);
   torso.geometry.computeVertexNormals();
   sphere(spine,hoodie,0,.49,0,.285,.16,.205,32);
   sphere(spine,hoodie,0,-.105,0,.292,.105,.205,32);
+  // Fine fabric grain/fold channels: closely spaced edge loops keep the sweatshirt surface smooth.
+  for(let i=0;i<7;i++){
+    const y=.30-i*.052, w=.19+Math.sin(i*.8)*.025;
+    tube(spine,[[-w,y+.018,.177],[-w*.55,y-.008,.198],[0,y-.018,.205],[w*.55,y-.006,.198],[w,y+.016,.177]],.0032,i%2?fabricLight:fabricShade,40);
+  }
+  // Shoulder gathers and natural folds radiating from the armpits.
+  for(const side of [-1,1]){
+    for(let j=0;j<4;j++){
+      const x=side*(.19+j*.018);
+      tube(spine,[[side*.27,.40,.035],[x,.33,.11],[side*(.24-j*.018),.25,.16],[side*.20,.19,.17]],.0035,j%2?fabricShade:fabricLight,22);
+    }
+  }
   // Hem ribbing and fine parallel stitching.
   rounded(spine,hoodie,0,-.13,.004,.55,.085,.39,.04);
   for(let y of [-.165,-.145,-.125]) tube(spine,[[-.265,y,.13],[-.19,y,.183],[0,y,.198],[.19,y,.183],[.265,y,.13]],.0028,seam,32);
@@ -138,6 +150,8 @@ export function createProceduralHero() {
   pocket.rotation.x=-.08;
   tube(spine,[[-.17,.07,.216],[-.13,.105,.222],[0,.11,.225],[.13,.105,.222],[.17,.07,.216]],.004,seam,24);
   tube(spine,[[-.17,.07,.215],[-.14,-.055,.215],[0,-.075,.216],[.14,-.055,.215],[.17,.07,.215]],.0028,hoodShade,28);
+  // Fine raised seam piping around the shoulder and collar joins.
+  tube(spine,[[-.27,.43,.02],[-.22,.49,.12],[0,.52,.19],[.22,.49,.12],[.27,.43,.02]],.004,fabricLight,36);
   // Hood volume behind the head, inner lining, seams and gathered folds.
   sphere(spine,hoodie,0,.59,-.105,.30,.34,.19,36);
   sphere(spine,hoodShade,0,.60,-.055,.255,.295,.155,32);
@@ -192,8 +206,16 @@ export function createProceduralHero() {
     arms[side]={arm,fore,hand};
     const upper=sphere(arm,hoodie,s*.005,-.145,-.005,.112,.205,.115,28);
     upper.rotation.z=-s*.12;
-    rod(arm,hoodie,[s*.005,-.08,0],[s*.018,-.32,.012],.105,.079,24);
-    rod(fore,hoodie,[0,-.045,0],[s*.005,-.235,.012],.079,.061,24);
+    rod(arm,hoodie,[s*.005,-.08,0],[s*.018,-.32,.012],.105,.079,40);
+    for(let j=0;j<5;j++){
+      const yy=-.13-j*.035,rr=.075-j*.004;
+      tube(arm,[[s*-.055,yy,.045],[0,yy-.012,.092],[s*.055,yy,.045]],.0028,j%2?fabricLight:fabricShade,18);
+    }
+    rod(fore,hoodie,[0,-.045,0],[s*.005,-.235,.012],.079,.061,40);
+    for(let j=0;j<4;j++){
+      const yy=-.09-j*.036;
+      tube(fore,[[-.045,yy,.03],[0,yy-.009,.065],[.045,yy,.03]],.0026,j%2?fabricLight:fabricShade,16);
+    }
     // Cuff with several close rib lines.
     rod(fore,hoodie,[s*.005,-.245,.012],[s*.005,-.315,.012],.064,.064,20);
     for(let j=0;j<3;j++) tube(fore,[[s*-.047,-.26-j*.018,.025],[0,-.26-j*.018,.065],[s*.047,-.26-j*.018,.025]],.0025,hoodShade,12);
@@ -216,9 +238,17 @@ export function createProceduralHero() {
     const upper=bone(side+'UpLeg',hips,x,-.08,0),lower=bone(side+'Leg',upper,0,-.39,0),foot=bone(side+'Foot',lower,0,-.35,.015),ball=bone(side+'Ball',foot,0,-.055,.11);
     legs[side]={upper,lower,foot,ball};
     sphere(upper,pants,0,-.16,0,.132,.225,.13,28);
-    rod(upper,pants,[0,-.08,0],[0,-.39,0],.125,.102,24);
+    rod(upper,pants,[0,-.08,0],[0,-.39,0],.125,.102,40);
+    for(let j=0;j<5;j++){
+      const yy=-.12-j*.048;
+      tube(upper,[[-.085,yy,.045],[-.035,yy-.014,.105],[.035,yy-.01,.105],[.085,yy+.008,.045]],.0025,pantsLight,20);
+    }
     sphere(lower,pants,0,-.07,0,.105,.13,.108,24);
-    rod(lower,pants,[0,-.07,0],[0,-.34,.005],.102,.079,24);
+    rod(lower,pants,[0,-.07,0],[0,-.34,.005],.102,.079,40);
+    for(let j=0;j<4;j++){
+      const yy=-.12-j*.05;
+      tube(lower,[[-.065,yy,.05],[0,yy-.012,.09],[.065,yy,.05]],.0024,pantsLight,18);
+    }
     // Knee shaping and stitched side seam.
     sphere(lower,pantsLight,0,-.105,.075,.072,.065,.018,20);
     tube(upper,[[s*.105,-.04,.055],[s*.112,-.2,.06],[s*.095,-.34,.055]],.0025,pantsLight,20);
