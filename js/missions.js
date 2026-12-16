@@ -18,14 +18,14 @@ const MISSIONS = [
     name: 'Garage Escape',
     tag: 'THE BEGINNING',
     where: 'Old garage · Ponsara road',
-    brief: 'Grab the green medicine crate hidden in the garage and drive the truck out before the dead close in.',
-    hint: 'The garage shutter opens once you are seated with the medicine.',
+    brief: 'Find the green medicine in the garage, escape the village and deliver it to Adventurer Guild.',
+    hint: 'Keep the medicine safe. If you die before reaching the guild, you will restart at the garage.',
     reward: { coins: 60, xp: 40 },
-    defaults: { med: false },
+    defaults: { med: false, escaped: false },
     objective(p) {
-      return p.med
-        ? { text: 'Drive the truck out of the garage', done: 1, total: 2 }
-        : { text: 'Find the green medicine in the garage', done: 0, total: 2 };
+      if (!p.med) return { text: 'Find the green medicine in the garage', done: 0, total: 3 };
+      if (!p.escaped) return { text: 'Drive the medicine truck out of the garage', done: 1, total: 3 };
+      return { text: 'Deliver the medicine to Adventurer Guild receptionist', done: 2, total: 3 };
     }
   },
   {
