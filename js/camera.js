@@ -21,13 +21,15 @@ export function moveCamera(dt){
  state.camera.position.lerp(new THREE.Vector3(px+c[0]*cs+c[2]*sn,c[1],pz-c[0]*sn+c[2]*cs),k);
  state.aim.lerp(new THREE.Vector3(px+l[0]*cs+(state.orbit?0:l[2]*sn),l[1],pz+(state.orbit?0:l[2])),k);state.camera.lookAt(state.aim);
  const f=vw()<vh()?82:62;if(state.camera.fov!==f){state.camera.fov=f;state.camera.updateProjectionMatrix()}}
-export function footCamera(dt){if(fpsOn()){ // CLOSE/AIM is a third-person over-shoulder view: keep the complete hero visible
- const p=state.man.position,sn=Math.sin(state.orbit),cs=Math.cos(state.orbit),pf=state.fpsPitch||0;
- const k=1-Math.exp(-8*dt),camX=p.x+sn*3.9+cs*.72,camZ=p.z+cs*3.9-sn*.72;
- state.camera.position.lerp(new THREE.Vector3(camX,2.35+p.y,camZ),k);
- state.aim.lerp(new THREE.Vector3(p.x-sn*8,1.65+p.y+Math.sin(pf)*5,p.z-cs*8),k);
- state.camera.lookAt(state.aim);
- if(state.camera.fov!==66){state.camera.fov=66;state.camera.updateProjectionMatrix()}return}
+export function footCamera(dt){if(fpsOn()){ // true first-person CLOSE view; the separate viewmodel is the only visible weapon
+ const p=state.man.position,pf=state.fpsPitch||0,yaw=state.man.rotation.y+state.orbit;
+ const k=1-Math.exp(-12*dt),head=state.bones&&state.bones.Head;
+ if(head){head.getWorldPosition(state.aim)}else state.aim.set(p.x,p.y+2.55,p.z);
+ const fx=Math.sin(yaw),fz=Math.cos(yaw);
+ const eye=new THREE.Vector3(state.aim.x+fx*.10,state.aim.y+.025,state.aim.z+fz*.10);
+ const target=new THREE.Vector3(eye.x+fx*18,eye.y+Math.sin(pf)*18,eye.z+fz*18);
+ state.camera.position.lerp(eye,k);state.aim.lerp(target,k);state.camera.lookAt(state.aim);
+ if(state.camera.fov!==72){state.camera.fov=72;state.camera.updateProjectionMatrix()}return}
  const p=state.man.position,k=1-Math.exp(-7*dt),sn=Math.sin(state.orbit),cs=Math.cos(state.orbit),ty=1.55+p.y*.25,tx=p.x+cs*.8,tz=p.z-sn*.8;let d=8.5;
  const at=()=>[tx+sn*Math.cos(state.pitch)*d,tz+cs*Math.cos(state.pitch)*d];
  if(state.openOn)while(d>3&&openHit(...at(),.3))d-=.5; // do not let the camera enter walls or trunks
