@@ -11,7 +11,7 @@ import { jump, toggleSeat } from './movement.js';
 
 export const $=id=>document.getElementById(id);
 export function setKey(k,v){state.keys[k]=v}
-export function bindButton(id,key){const b=$(id);b.addEventListener('pointerdown',e=>{e.preventDefault();if(state.foot&&document.body.classList.contains('nearveh')){toggleSeat();return}setKey(key,true);b.classList.add('active');b.setPointerCapture(e.pointerId)});const off=e=>{setKey(key,false);b.classList.remove('active')};b.addEventListener('pointerup',off);b.addEventListener('pointercancel',off);b.addEventListener('lostpointercapture',off)}
+export function bindButton(id,key){const b=$(id);b.addEventListener('pointerdown',e=>{e.preventDefault();e.stopPropagation();setKey(key,true);b.classList.add('active');if(b.setPointerCapture)b.setPointerCapture(e.pointerId)});const off=e=>{setKey(key,false);b.classList.remove('active')};b.addEventListener('pointerup',off);b.addEventListener('pointercancel',off);b.addEventListener('lostpointercapture',off)}
 export const at=e=>{const b=rectOf(state.WL);return Math.atan2(gy(e)-b.top-b.height/2,gx(e)-b.left-b.width/2)*180/Math.PI};
 export const show=()=>{state.WL.style.transform=`rotate(${state.ang}deg)`;state.turn=Math.max(-1,Math.min(1,state.ang/90))};
 export const letGo=()=>{state.prev=null;state.ang=0;state.WL.style.transition='transform .2s';show()};
@@ -47,7 +47,7 @@ export function bootSteeringWheel() {
 state.WL=$('wheel');
 state.ang=0;
 state.prev=null;
-state.WL.addEventListener('pointerdown',e=>{e.preventDefault();if(state.foot&&document.body.classList.contains('nearveh')){toggleSeat();return}state.WL.setPointerCapture(e.pointerId);state.WL.style.transition='';state.prev=at(e)});
+state.WL.addEventListener('pointerdown',e=>{e.preventDefault();state.WL.setPointerCapture(e.pointerId);state.WL.style.transition='';state.prev=at(e)});
 state.WL.addEventListener('pointermove',e=>{if(state.prev===null)return;const a=at(e);state.ang=Math.max(-120,Math.min(120,state.ang+((a-state.prev+540)%360-180)));state.prev=a;show()});
 for(const n of ['pointerup','pointercancel','lostpointercapture'])state.WL.addEventListener(n,letGo);
 }
