@@ -98,7 +98,7 @@ export function toggleFps() {
 // ---- per-frame ------------------------------------------------------------------------
 export function fpsFrame(dt) {
   const on = fpsOn(); document.body.classList.toggle('fps', on);
-  if (state.pivot) state.pivot.visible = true; // keep the full hero visible in the over-shoulder aiming view
+  if (state.pivot) state.pivot.visible = !on; // hide the body in CLOSE first-person; show it in normal third-person
   shown = null; state.fpsDraw = false;
   for (const k in models) models[k].root.visible = false;
   if (!on) return;
