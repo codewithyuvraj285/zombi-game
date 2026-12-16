@@ -4,26 +4,11 @@ import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
 import { state } from './state.js';
 import { canvasTex } from './utils.js';
 import { track } from './loading.js';
-import { createProceduralHero } from './animeModels.js';
 
 const heroFile=()=>state.CFG.hero==='old'?'hero':'hero2';
 
-export function loadAvatar(){const t=track('hero',1);try{setupProceduralAvatar()}catch(e){console.error('Procedural hero setup failed',e)}finally{t.finish()}}
+export function loadAvatar(){const t=track('hero',state.CFG.hero==='old'?1818488:13e6);new GLTFLoader().load(new URL('../assets/characters/'+heroFile()+'.glb',import.meta.url).href,g=>{try{setupAvatar(g)}finally{t.finish()}},t.progress,e=>{t.finish();console.warn('Hero model load failed, using built-in character',e)})}
 // Renderpeople "Nathan" rig: bone names look like rp_nathan_animated_003_walking_upperarm_r_049
-
-function setupProceduralAvatar() {
-  const built=createProceduralHero(),sc=built.root,B=state.bones=built.bones;
-  const q=a=>new THREE.Quaternion().setFromAxisAngle(new THREE.Vector3(1,0,0),a),tracks=[];
-  for(const [name,phase] of [['LeftUpLeg',0],['RightUpLeg',Math.PI],['LeftArm',Math.PI],['RightArm',0]]){const vals=[];for(const t of [0,.5,1]){const v=q(Math.sin(t*Math.PI*2+phase)*.42);vals.push(v.x,v.y,v.z,v.w)}tracks.push(new THREE.QuaternionKeyframeTrack(name+'.quaternion',[0,.5,1],vals))}
-  const walk=new THREE.AnimationClip('walk',1,tracks),idleTracks=Object.keys(B).map(n=>new THREE.QuaternionKeyframeTrack(n+'.quaternion',[0,1],[0,0,0,1,0,0,0,1]));
-  const idle=new THREE.AnimationClip('idle',1,idleTracks);state.mixer=new THREE.AnimationMixer(sc);
-  const wa=state.mixer.clipAction(walk),ia=state.mixer.clipAction(idle);wa.play();ia.play();ia.setEffectiveWeight(1);wa.setEffectiveWeight(0);
-  state.AC.idle=ia;state.AC.walk=wa;state.AW={idle:1,walk:0};
-  state.adjust=['Head','Spine','LeftUpLeg','LeftLeg','RightUpLeg','RightLeg','LeftArm','LeftForeArm','LeftHand','RightArm','RightForeArm','RightHand'].map(n=>({b:B[n],q:B[n].quaternion.clone()}));
-  state.runW=state.airW=0;state.avatar=sc;state.pivot=new THREE.Group();state.pivot.add(sc);state.man.add(state.pivot);if(state.hold)state.pivot.add(state.hold);
-  state.pivot.position.y=.02;state.crawlW=state.crawlT=0;state.body.visible=false;state.mixer.update(0);
-}
-
 const ALIAS={RightArm:'upperarm_r',RightForeArm:'lowerarm_r',RightHand:'hand_r',LeftArm:'upperarm_l',LeftForeArm:'lowerarm_l',LeftHand:'hand_l',
  LeftUpLeg:'upperleg_l',LeftLeg:'lowerleg_l',LeftFoot:'foot_l',LeftBall:'ball_l',RightUpLeg:'upperleg_r',RightLeg:'lowerleg_r',RightFoot:'foot_r',RightBall:'ball_r',
  Hips:'hip',Spine:'spine_01',Head:'head',HeadEnd:'head_end'};
@@ -38,9 +23,8 @@ function posedMinY(root){
 export function setupAvatar(g){const sc=g.scene,B=state.bones,V=()=>new state.V3();
  sc.traverse(o=>{if(o.isBone)for(const k in ALIAS)if(o.name===(UE[k]||ALIAS[k])||new RegExp('walking_'+ALIAS[k]+'_\\d+$').test(o.name))B[k]=o;
   if(o.isMesh){o.frustumCulled=false;o.castShadow=true;
-  for(const m of [].concat(o.material)){for(const k of ['map','emissiveMap'])if(m[k]){m[k].encoding=THREE.LinearEncoding;m[k].anisotropy=2;m[k].needsUpdate=true}
+  for(const m of [].concat(o.material)){for(const k of ['map','emissiveMap'])if(m[k]){m[k].encoding=THREE.LinearEncoding;m[k].anisotropy=8;m[k].needsUpdate=true}
    if('metalness' in m){m.metalness=Math.min(m.metalness,.12);m.roughness=Math.max(m.roughness,.62)}m.needsUpdate=true}}});
- addCuteHeroDetails(B.Head);
  const src=g.animations.find(a=>/^walk$/i.test(a.name))||g.animations[0],hipT=B.Hips.name+'.position';
  // in-place walk: keep rotations and the hip bob, drop root motion (the game moves the character itself)
  const walk=new THREE.AnimationClip('walk',src.duration,src.tracks.filter(t=>t.name.endsWith('.quaternion')||(state.CFG.hero==='old'&&t.name===hipT)));
@@ -82,7 +66,7 @@ export function solveArm(side,target,pole){const up=state.bones[side+'Arm'],fo=s
  state._pp.copy(pole).addScaledVector(state._dir,-pole.dot(state._dir)).normalize();state._E.copy(state._S).addScaledVector(state._dir,x).addScaledVector(state._pp,h);state._T.copy(state._S).addScaledVector(state._dir,d);
  aimBone(up,fo,state._E);aimBone(fo,ha,state._T)}
 export function setCurl(on,amt=1){if(on===false&&!state.curled)return;for(const b of state.curlBones){if(on){state.curlQ.setFromAxisAngle(state.curlAxis,b.userData.curl*amt*(b.name.startsWith('Left')?1:1));b.quaternion.copy(b.userData.bq).multiply(state.curlQ)}else b.quaternion.copy(b.userData.bq)}state.curled=!!on}
-export function updateHold(dt,move,fast){const w=state.cur&&state.WS[state.cur];const show=!!w&&state.foot&&state.openOn&&state.man.visible&&!fpsOn();state.hold.visible=show;if(!show){if(state.curled)setCurl(false);return}
+export function updateHold(dt,move,fast){const w=state.cur&&state.WS[state.cur];const show=!!w&&state.foot&&state.openOn&&state.man.visible&&!(state.crawlW>.2)&&!fpsOn();state.hold.visible=show;if(!show){if(state.curled)setCurl(false);return}
  state.bobT+=dt*(move?(fast?12:7.5):1.6);const bob=move?Math.sin(state.bobT)*(fast?.016:.008):Math.sin(state.bobT)*.003;
  let [x,y,z]=w.hold,rx=0,ry=0,rz=0;
  if(fast){y-=.05;rx+=.22;x+=.03}
