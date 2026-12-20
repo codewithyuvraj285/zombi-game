@@ -4,6 +4,7 @@
 import * as THREE from 'three';
 import { state } from './state.js';
 import { getSave, commit } from './save.js';
+import { showBriefing } from './briefing.js';
 import { onMission, setMissionRuntime, acceptMission, completeMission, failMission, setProgress, activeId, missionStatus, missionProgress, trackerInfo, completedCount, MISSION_COUNT } from './missions.js';
 import { addInteraction, updatePrompt } from './interact.js';
 import { on } from './events.js';
@@ -153,6 +154,7 @@ function applyInventory() {
   state.kills = Math.max(0, save.stats.kills | 0);
   state.coins = Math.max(0, save.rewards.coins | 0);
   state.xp = Math.max(0, save.rewards.xp | 0);
+  if (state.saveHooks) state.saveHooks.restore(save.extra);
   state.level = Math.min(99, completedCount() + 1);
 
   let cur = save.inv.cur && inv[save.inv.cur] ? save.inv.cur : null;
@@ -194,13 +196,13 @@ function applyCheckpoint() {
 
 function startVillage(fresh) {
   const p = missionProgress(2);
-  RT.killsBase = fresh ? 0 : Math.min(14, Math.max(0, p.kills | 0));
+  RT.killsBase = fresh ? 0 : Math.min(24, Math.max(0, p.kills | 0));
   state.story = { village: 0, stage: 'kill', custom: true, dead: { normal: 0, dog: 0, senior: 0 } };
   state.rpgNoZombies = false;
   zReset();
   if (fresh) {
     say('The dead are blocking the road');
-    toast('ZOMBIE VILLAGE · clear 15 of the dead', 'danger');
+    toast('ZOMBIE VILLAGE · clear 25 of the dead', 'danger');
   }
 }
 
@@ -229,7 +231,7 @@ function startSlimes(fresh) {
     g.position.set(at.x, .15, at.z);
     grp.add(g);
     const slime = {
-      id, group: g, body, x: at.x, z: at.z, hp: 70, alive: true, phase: Math.random() * 6.28, cd: 0,
+      id, group: g, body, x: at.x, z: at.z, hp: 120, alive: true, phase: Math.random() * 6.28, cd: 0,
       rpg: true, r: 1.05, y: 1.0, home: at, flash: 0
     };
     slime.hit = (dmg) => damageSlime(slime, dmg);
@@ -539,7 +541,7 @@ function updateRace(dt) {
       r.lastUi = now;
       if (activeId() === 6) setProgress(6, 'time', Math.round(r.time));
     }
-    if (r.time > 150) { toast('RACE FAILED · time ran out. Retry at the guild.', 'danger'); failMission(6, 'time'); return; }
+    if (r.time > 125) { toast('RACE FAILED · time ran out. Retry at the guild.', 'danger'); failMission(6, 'time'); return; }
   }
   // highlight the current gate
   for (const g of RT.gates) {
@@ -577,7 +579,7 @@ function updateMissionProgress() {
     const st = state.story;
     if (st && st.dead) {
       const n = RT.killsBase + st.dead.normal + st.dead.dog + st.dead.senior;
-      if (n >= 15) completeMission(2);
+      if (n >= 25) completeMission(2);
       else if (n !== (missionProgress(2).kills | 0)) {
         if (activeId() === 2) setProgress(2, 'kills', n);
       }
@@ -789,6 +791,7 @@ export function bootRPG() {
         toast('ADVENTURER GUILD UNLOCKED · follow the gold beacon', 'good');
       }
       paintTracker(true);
+      setTimeout(() => showBriefing(id, extra && extra.reward), 900);
     } else if (type === 'fail') {
       toast('CONTRACT FAILED · return to the guild to retry', 'danger');
       paintTracker(true);
@@ -843,6 +846,8 @@ export function rpgStart() {
   state.rpgRoot.visible = true;
   guildVisible(true);
   state.story = null;
+  // The story always begins in the garage: mission 1 starts by itself until it has been completed.
+  if (!activeId() && missionStatus(1) !== 'completed') acceptMission(1);
   if (activeId()) { state.rpgNoZombies = true; zHide(); }
   else { state.rpgNoZombies = false; zReset(); }
   RT.trackerEl.style.display = 'block';

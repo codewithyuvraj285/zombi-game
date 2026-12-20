@@ -177,3 +177,17 @@ body.rpgmodal #guild{display:flex}
 
 /* Keep the mission contract tracker clear of the live map/radar on the left. */
 @media(max-width:760px){#rpgTracker{right:calc(10px + env(safe-area-inset-right,0px));top:calc(env(safe-area-inset-top,0px) + 112px);width:min(230px,calc(100vw - 24px));padding:9px 10px 10px}#rpgTracker .rt-name{font-size:13px}#rpgTracker .rt-obj{font-size:9.5px}}
+
+/* ----------------------------------------------------- mission debrief card */
+#rpgBrief{display:none;position:fixed;z-index:60;left:50%;bottom:calc(env(safe-area-inset-bottom,0px) + 18px);transform:translateX(-50%);
+  width:min(560px,94vw);font-family:"Bahnschrift","DIN Alternate",system-ui,sans-serif;color:#efe8d8}
+#rpgBrief.on{display:block;animation:rtoastIn .3s ease both}
+#rpgBrief .bf-panel{padding:16px 18px;border-radius:14px;background:linear-gradient(160deg,rgba(34,48,42,.97),rgba(7,12,13,.98));
+  border:1px solid rgba(111,220,140,.55);box-shadow:0 16px 44px rgba(0,0,0,.6)}
+#rpgBrief .bf-tag{font-size:10px;font-weight:800;letter-spacing:2px;color:#8fe3a4}
+#rpgBrief .bf-title{margin:4px 0 2px;font-size:24px;letter-spacing:1px}
+#rpgBrief .bf-reward{font-weight:800;color:#ffd27a;margin-bottom:10px}
+#rpgBrief .bf-next-l{font-size:10px;font-weight:800;letter-spacing:2px;color:#9fc7d8}
+#rpgBrief .bf-next{font-size:16px;font-weight:700;margin:2px 0 6px}
+#rpgBrief .bf-how{margin:0 0 12px;padding-left:18px;font-size:13px;line-height:1.45;color:#d9d2c0}
+#rpgBrief .bf-go{width:100%;padding:10px;border:0;border-radius:9px;background:#3aa65b;color:#fff;font-size:13px;font-weight:800;letter-spacing:2px;cursor:pointer}

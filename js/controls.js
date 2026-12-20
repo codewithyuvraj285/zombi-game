@@ -35,8 +35,8 @@ state.score=0;
 state.steer=0;
 state.keys={left:false,right:false,gas:false,brake:false};
 state.keyMap={ArrowLeft:'left',a:'left',ArrowRight:'right',d:'right',ArrowUp:'gas',w:'gas',ArrowDown:'brake',s:'brake'};
-addEventListener('keydown',e=>{if(state.home)return;if(state.keyMap[e.key]){e.preventDefault();setKey(state.keyMap[e.key],true)}if(e.code==='Space'){e.preventDefault();togglePause()}});
-addEventListener('keyup',e=>{if(state.keyMap[e.key])setKey(state.keyMap[e.key],false)});
+addEventListener('keydown',e=>{if(state.home)return;const km=state.keyMap[e.key]||state.keyMap[(e.key||'').toLowerCase()];if(km){e.preventDefault();setKey(km,true)}if(e.code==='Space'){e.preventDefault();togglePause()}});
+addEventListener('keyup',e=>{const km=state.keyMap[e.key]||state.keyMap[(e.key||'').toLowerCase()];if(km)setKey(km,false)});
 bindButton('left','left');
 bindButton('right','right');
 bindButton('gas','gas');
@@ -64,7 +64,7 @@ state.touching=false;
 state.joy.addEventListener('pointerdown',e=>{state.touching=true;state.joy.setPointerCapture(e.pointerId);steerJoy(e)});
 state.joy.addEventListener('pointermove',e=>state.touching&&steerJoy(e));
 for(const n of ['pointerup','pointercancel','lostpointercapture'])state.joy.addEventListener(n,()=>{state.touching=false;state.jx=state.jy=0;knob('')});
-addEventListener('keydown',e=>{const k=(e.key||'').toLowerCase();if(state.home||e.target&&e.target.tagName==='INPUT')return;state.held[k]=true;if(k==='e'){if(tryInteract())return;if(!(state.openOn&&state.foot&&lootHouse()))toggleSeat()}if(state.foot&&k===' '){jump();e.stopImmediatePropagation&&e.stopImmediatePropagation();e.preventDefault()}},true);
+addEventListener('keydown',e=>{const k=(e.key||'').toLowerCase();if(state.home||e.target&&e.target.tagName==='INPUT')return;state.held[k]=true;if(k==='e'&&!e.repeat){if(tryInteract())return;if(!(state.openOn&&state.foot&&lootHouse()))toggleSeat()}if(state.foot&&k===' '){jump();e.stopImmediatePropagation&&e.stopImmediatePropagation();e.preventDefault()}},true);
 addEventListener('keyup',e=>{state.held[(e.key||'').toLowerCase()]=false});
 addEventListener('blur',()=>{for(const k in state.held)state.held[k]=false;state.jx=state.jy=0});
 }
@@ -85,7 +85,7 @@ $('closeBtn').addEventListener('pointerdown',e=>{e.preventDefault();e.stopPropag
 addEventListener('pointerdown',e=>{if(e.target===state.renderer.domElement&&state.openOn&&state.foot&&e.pointerType==='mouse'&&e.button===0){if(!state.cur)return;if(state.WS[state.cur].melee)stab();else{state.firing=true;fire()}}});
 addEventListener('pointerup',e=>{if(e.pointerType==='mouse')state.firing=false});
 addEventListener('keydown',e=>{if(state.home||!state.openOn||!state.foot)return;const k=e.key.toLowerCase();
- if(k==='f'){if(!e.repeat){state.firing=true}fire();e.preventDefault()}else if(e.repeat)return;
+ if(k==='f'){if(!e.repeat){if(state.inv.knife)stab();else feed('NO KNIFE YET · SEARCH THE HOUSES','warn')}e.preventDefault();return}else if(e.repeat)return;
  if(k==='q'){if(state.inv.knife)stab();else feed('NO KNIFE YET','warn')}
  if(k==='r')startReload();
  if(k==='v'&&!e.repeat)toggleFps();

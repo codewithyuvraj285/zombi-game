@@ -1,41 +1,18 @@
 // Free Fire style lobby: swipe (or arrows) through 3D characters and vehicles
 import * as THREE from 'three';
-import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
 import { state } from './state.js';
 import { gx } from './view.js';
-import { VEH } from './models.js';
-import { track } from './loading.js';
+import { VEH, VEH_IDS } from './models.js';
+import { buildVehicle } from './vehicles/ProceduralVehicle.js';
+import { buildPlayer } from './characters/ProceduralPlayer.js';
+import { PlayerAnimator } from './characters/CharacterAnimator.js';
 
 const LIST = {
-  hero: [['new', 'ROOKIE', 'characters/hero2'], ['old', 'NATHAN', 'characters/hero']],
-  veh: [['army', 'ARMY TRUCK', 'vehicles/army'], ['gmc', 'GMC PICKUP', 'vehicles/gmc']],
+  hero: [['new', 'ROOKIE', null], ['old', 'NATHAN', null]], // procedural characters: nothing to download
+  veh: VEH_IDS.map(id => [id, VEH[id].label, null]), // procedural vehicles: nothing to download
 };
-const cache = {};
-// One shared loader for the lobby: every model is downloaded once, parsed once and kept in memory.
-// Cache.enabled also lets the game's own loaders reuse the same downloaded bytes.
-THREE.Cache.enabled = true;
-const pend = {}, listeners = {}, glbUrl = f => new URL('../assets/' + f + '.glb', import.meta.url).href;
-export function getGLB(file, onProgress) {
-  if (cache[file]) return Promise.resolve(cache[file]);
-  if (onProgress) (listeners[file] = listeners[file] || new Set()).add(onProgress);
-  return pend[file] || (pend[file] = new Promise((res, rej) => new GLTFLoader().load(glbUrl(file),
-    g => { cache[file] = g; delete pend[file]; res(g) },
-    e => { const L = listeners[file]; if (L) L.forEach(f => f(e)) },
-    e => { delete pend[file]; rej(e) })));
-}
-// Called once after the home screen is up: fetch the vehicles (small first) in the background,
-// so opening CHARACTER · VEHICLE shows them instantly instead of starting the download on tap.
-export function warmSelect() {
-  // Preload both character choices and both vehicle choices before the main menu
-  // appears. Each task participates in the same 100% loading gate as gameplay models.
-  const files = [...LIST.hero, ...LIST.veh].map(([, , file]) => file);
-  return Promise.all(files.map(async file => {
-    const t = track('lobby:' + file, 1);
-    try { await getGLB(file); }
-    catch (e) { console.warn('Lobby asset failed: ' + file, e); }
-    finally { t.finish(); }
-  }));
-}
+// Everything in the lobby is procedural now, so there is nothing to preload.
+export function warmSelect() { return Promise.resolve() }
 export function openSelect() {
   const el = document.createElement('div');
   el.style.cssText = 'position:fixed;inset:0;z-index:200;background:radial-gradient(circle at 50% 55%,#3b4a63,#0b0e16 75%);color:#fff;font-family:system-ui,sans-serif;touch-action:none';
@@ -50,37 +27,23 @@ export function openSelect() {
   const sun = new THREE.DirectionalLight(0xffffff, 2); sun.position.set(3, 5, 6);
   const pad = new THREE.Mesh(new THREE.CylinderGeometry(2.6, 2.8, .2, 48), new THREE.MeshStandardMaterial({ color: 0x222a3a })); pad.position.y = -.11;
   scene.add(new THREE.HemisphereLight(0xffffff, 0x334466, 1.4), sun, pad, stage); cam.position.set(0, 2.1, 8.5); cam.lookAt(0, 1.2, 0);
-  let tab = 'hero', i = 0, mixer = null, slide = 0, last = performance.now(), from = null, open = true;
+  let tab = 'hero', i = 0, mixer = null, preview = null, slide = 0, last = performance.now(), from = null, open = true;
   const name = el.querySelector('div'), ok = el.querySelector('[data-ok]');
   function show(dir = 0) {
     const [id, label, file] = LIST[tab][i];
     name.textContent = label; ok.textContent = state.CFG[tab] === id ? 'SELECTED ✓' : 'SELECT'; stage.clear(); mixer = null; slide = dir * 4;
-    const put = g => {
-      if (LIST[tab][i][2] !== file) return;
-      const s = g.scene, w = new THREE.Group(); w.add(s);
-      if (tab === 'veh') w.rotation.y = VEH[id].rot;
-      mixer = null;
-      const clip = g.animations.find(a => /^walk$/i.test(a.name)) || g.animations[0];
-      if (clip) { mixer = new THREE.AnimationMixer(s); mixer.clipAction(new THREE.AnimationClip('w', clip.duration, clip.tracks.filter(t => t.name.endsWith('.quaternion')))).play(); mixer.update(0) }
-      const measure = () => { w.updateMatrixWorld(true); const bx = new THREE.Box3(), v = new THREE.Vector3();
-        s.traverse(o => { if (o.isBone) bx.expandByPoint(o.getWorldPosition(v)) });
-        return bx.isEmpty() ? bx.setFromObject(w) : bx };
-      let box = measure(); const size = box.getSize(new THREE.Vector3());
-      w.scale.multiplyScalar(tab === 'hero' ? 2.7 / size.y : 4.8 / Math.max(size.x, size.z));
-      box = measure(); const c = box.getCenter(new THREE.Vector3());
-      w.position.sub(new THREE.Vector3(c.x, box.min.y - (tab === 'hero' ? .08 : 0), c.z));
-      stage.clear(); stage.add(w);
-    };
-    const ref = LIST[tab][i];
-    if (cache[file]) put(cache[file]);
-    else {
-      name.textContent = label + '  ·  Loading…';
-      getGLB(file, e => { if (LIST[tab][i] === ref && e.total) name.textContent = label + '  ·  ' + Math.round(e.loaded / e.total * 100) + '%' })
-        .then(g => { if (LIST[tab][i] === ref) { name.textContent = label; put(g) } })
-        .catch(() => { if (LIST[tab][i] === ref) name.textContent = label + '  ·  failed, swipe to retry' });
+    preview = null;
+    if (tab === 'hero') { // procedural hero: built instantly and walked in place with the real gait animator
+      const rig = buildPlayer(id), pv = new THREE.Group(), w = new THREE.Group(); pv.add(rig.root); w.add(pv); w.scale.setScalar(2.7 / 1.75);
+      const an = new PlayerAnimator(rig, pv); an.worldScale = w.scale.x * rig.scale; stage.add(w); preview = { an, w }; return;
     }
-    // start the neighbours downloading right away so the next swipe is instant
-    for (const [, , f] of LIST[tab]) if (!cache[f] && !pend[f]) getGLB(f).catch(() => {});
+    if (tab === 'veh') { // procedural vehicle: built instantly, wheels spin on the turntable
+      const v = buildVehicle(id), w = new THREE.Group(); w.add(v);
+      const size = new THREE.Box3().setFromObject(v).getSize(new THREE.Vector3());
+      w.scale.setScalar(4.8 / Math.max(size.x, size.z)); w.updateMatrixWorld(true);
+      const b2 = new THREE.Box3().setFromObject(w), c = b2.getCenter(new THREE.Vector3()); w.position.set(-c.x, -b2.min.y, -c.z);
+      stage.add(w); preview = { spin: v.userData.wheels };
+    }
   }
   const move = d => { i = (i + d + LIST[tab].length) % LIST[tab].length; show(d) };
   const close = () => { open = false; r.dispose(); r.forceContextLoss(); el.remove() };
@@ -97,6 +60,8 @@ export function openSelect() {
     if (!open) return; requestAnimationFrame(loop);
     const dt = Math.min(.05, Math.max(0, (now - last) / 1000 || 0)); last = now;
     slide *= Math.exp(-8 * dt); stage.position.x = slide; if (mixer) mixer.update(dt);
+    if (preview && preview.an) { preview.an.update(dt, { speed: 3.4, grounded: true, hp: 100 }); preview.an.groundFix(preview.w, 0, dt, false) }
+    if (preview && preview.spin) for (const x of preview.spin) x.rotation.x += dt * 4;
     if (stage.children[0]) stage.rotation.y += dt * .5;
     r.render(scene, cam);
   })(last);

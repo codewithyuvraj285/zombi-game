@@ -22,16 +22,16 @@ export function resizeView(){const w=vw(),h=vh(),pr=pixelRatio();state.renderer.
  const c=state.renderer.domElement;state.renderInfo={w:c.width,h:c.height,pr,css:[w,h]}}
 // Automatic scaling is gentle: it never goes below the tier's floor, needs two slow windows in a row, moves in 5 % steps and
 // recovers slowly. Only after the floor is reached does it drop one quality tier instead of making the picture blurrier.
-export function adapt(dt){state.fpsT+=dt;state.fpsN++;if(state.fpsT<2)return;state.fps=state.fpsN/state.fpsT;state.fpsT=state.fpsN=0;
- if(state.showStats){const i=state.renderer.info;$('stats').textContent=`FPS ${state.fps.toFixed(0)} · ${state.tierName} x${state.renderScale.toFixed(2)}\ncanvas ${state.renderInfo.w}x${state.renderInfo.h} · pr ${state.renderInfo.pr.toFixed(2)}\ncalls ${i.render.calls} · tris ${(i.render.triangles/1000).toFixed(0)}k\ngeometries ${i.memory.geometries} · textures ${i.memory.textures}\nchunks ${state.chunks.size} · instances ${state.stream.count}`}
+export function adapt(dt){if(!(dt<.25))return;state.fpsT+=dt;state.fpsN++;if(state.fpsT<2)return;state.fpsRate=state.fpsN/state.fpsT;state.fpsT=state.fpsN=0;
+ if(state.showStats){const i=state.renderer.info;$('stats').textContent=`FPS ${state.fpsRate.toFixed(0)} · ${state.tierName} x${state.renderScale.toFixed(2)}\ncanvas ${state.renderInfo.w}x${state.renderInfo.h} · pr ${state.renderInfo.pr.toFixed(2)}\ncalls ${i.render.calls} · tris ${(i.render.triangles/1000).toFixed(0)}k\ngeometries ${i.memory.geometries} · textures ${i.memory.textures}\nchunks ${state.chunks.size} · instances ${state.stream.count}`}
  if(!state.running||state.paused||state.CFG.gfx!=='auto')return;
- if(state.fps<state.Q.fps*.8){state.good=0;state.slow=(state.slow||0)+1;if(state.slow>=2){state.slow=0;if(state.renderScale>state.Q.minScale+.001){state.renderScale=Math.max(state.Q.minScale,state.renderScale-.05);resizeView()}else if(state.tierName!=='low')setTier({ultra:'high',high:'medium',medium:'low'}[state.tierName])}}
- else{state.slow=0;if(state.fps>state.Q.fps*.93&&state.renderScale<1&&++state.good>=6){state.good=0;state.renderScale=Math.min(1,state.renderScale+.05);resizeView()}}}
+ if(state.fpsRate<state.Q.fps*.8){state.good=0;state.slow=(state.slow||0)+1;if(state.slow>=2){state.slow=0;if(state.renderScale>state.Q.minScale+.001){state.renderScale=Math.max(state.Q.minScale,state.renderScale-.05);resizeView()}else if(state.tierName!=='low')setTier({ultra:'high',high:'medium',medium:'low'}[state.tierName])}}
+ else{state.slow=0;if(state.fpsRate>state.Q.fps*.93&&state.renderScale<1&&++state.good>=6){state.good=0;state.renderScale=Math.min(1,state.renderScale+.05);resizeView()}}}
 
 export function bootQuality() {
 state.fpsT=0;
 state.fpsN=0;
 state.good=0;
-state.fps=0;
+state.fpsRate=0;state.fps=false;
 state.showStats=false;
 }

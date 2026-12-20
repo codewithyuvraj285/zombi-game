@@ -4,6 +4,7 @@ import { point } from './highway.js';
 import { addInteraction } from './interact.js';
 import { say, feed } from './hud.js';
 import { zReset, zHide } from './zombieAI.js';
+import { startDungeonRun, endDungeonRun } from './dungeonRun.js';
 
 const BOX = (parent,w,h,d,x,y,z,material) => {
   const mesh=new THREE.Mesh(new THREE.BoxGeometry(w,h,d),material);
@@ -56,14 +57,14 @@ export function bootDungeon(){
   lamp.position.set(0,3.8,0);state.dungeonEntrance.add(lamp);
   state.dungeonEntrance.userData.pos=ex;
   state.dungeonOutside=null;state.dungeonVis=null;state.dungeonLooted=false;
+  // Every solid in the room as [centreX, centreZ, halfX, halfZ] (matches the BOX() meshes above). Rounded by the walker's radius,
+  // so the four partitions' ends, the six pillars and the chest are solid too (pillars and ends used to be walk-through).
+  const SOLIDS=[[-6.5,5,2.5,.325],[6.5,-5,2.5,.325],[2.5,8,.325,3.5],[-2.5,-9,.325,3.5],
+    ...[[-6,-13],[6,-13],[-6,12],[6,12],[0,-3],[0,5]].map(([x,z])=>[x,z,.4,.4]),[5,10,.75,.55,true]];
   state.dungeonBlocked=(x,z,pad=0)=>{
     const r=pad||0;
     if(x < -8.55+r || x > 8.55-r || z < -17.5+r || z > 17.5-r) return true;
-    // Solid faces of the four short inner partitions.
-    if(Math.abs(z-5)<.33+r && x < -4.0) return true;
-    if(Math.abs(z+5)<.33+r && x > 4.0) return true;
-    if(Math.abs(x-2.5)<.33+r && z>4.5&&z<11.5) return true;
-    if(Math.abs(x+2.5)<.33+r && z>-12.5&&z<-5.5) return true;
+    for(const [cx,cz,hx,hz,chest] of SOLIDS){if(chest&&state.dungeonLooted)continue;const ex=Math.max(Math.abs(x-cx)-hx,0),ez=Math.max(Math.abs(z-cz)-hz,0);if(ex*ex+ez*ez<=r*r&&(r>0||(ex===0&&ez===0)))return true}
     return false;
   };
   const enter=()=>{
@@ -76,12 +77,12 @@ export function bootDungeon(){
     }
     state.dungeonEntrance.visible=false;state.dungeonRoot.visible=true;
     state.inDungeon=true;state.man.position.set(0,0,13);state.man.rotation.y=Math.PI;
-    state.orbit=0;state.pitch=.18;state.rpgNoZombies=false;zReset();
+    state.orbit=0;state.pitch=.18;state.rpgNoZombies=false;startDungeonRun();zReset();
     say('UNDERGROUND · SEARCH THE RUINS');return true;
   };
   const leave=()=>{
     if(!state.inDungeon||!state.dungeonOutside)return false;
-    state.inDungeon=false;zHide();state.dungeonRoot.visible=false;
+    state.inDungeon=false;endDungeonRun();zHide();state.dungeonRoot.visible=false;
     for(const [obj,visible] of state.dungeonVis||[])obj.visible=visible;
     state.dungeonEntrance.visible=true;
     state.man.position.copy?state.man.position.copy(state.dungeonOutside):state.man.position.set(state.dungeonOutside.x,0,state.dungeonOutside.z);

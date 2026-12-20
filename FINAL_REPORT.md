@@ -146,3 +146,8 @@ npm run build  → Vite 5, 66 modules transformed, production build successful
 
 ## Final Status
 All seven missions implemented and connected. Guild procedural building and contract board functional. Save/load with migration and corrupt-save backup works. No existing systems were replaced or deleted. The build compiles successfully. The transformation is complete.
+## Update (garage + difficulty pass)
+- New `js/briefing.js` + styles in `css/rpg.css`: after every mission a debrief card shows reward, the next objective and short how-to steps (auto-closes after 20 s).
+- Harder: Zombie Village now needs 25 kills (was 15), slimes have 120 HP (was 70), the race gives 125 s (was 150).
+- Not changed: hero/vehicle scale (1.85x / 2x) is tied into animation, enemy rigs and collision, so it needs in-browser testing before changing.
+- Checked with `node --check` and eslint `no-undef` only. Not run in a browser.

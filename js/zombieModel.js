@@ -1,125 +1,37 @@
-// Normal and senior zombies: one rigged GLB, cloned once per zombie slot.
-// The file only has a crouched idle, so walk / run / attack are layered on the bones here.
+// Enemy models are fully procedural (see js/characters/EnemyRigs.js): no GLB, no download, no async step.
+// Rigs are pooled per kind. zUpdate() calls hideZombies() at the start of every frame, which rewinds the
+// pools; poseZombie() then hands out the next free rig of the kind and poses it, so the number of
+// rigs ever created equals the largest number of that kind visible at once (never thousands).
 import * as THREE from 'three';
-import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
-import * as SU from 'three/addons/utils/SkeletonUtils.js';
 import { state } from './state.js';
-import { track } from './loading.js';
-import { loadManifest, loadModel, prepareCharacter } from './characters.js';
-import { rig, BIPED } from './models.js';
+import { buildEnemy } from './characters/EnemyRigs.js';
+import { animateEnemy } from './characters/EnemyAnimator.js';
 import { contactShadow } from './weather.js';
+import { heightAt } from './terrain.js';
 
-const ZOMBIE_URL = new URL('../assets/characters/zombie2.glb', import.meta.url).href;
-const SIZE = 1; // about 3.1 units tall in its crouch; the player stands 3.28
-const BONES = ['Spine', 'Head', 'LeftArm', 'RightArm', 'LeftUpLeg', 'RightUpLeg', 'LeftLeg', 'RightLeg'];
-const axis = new THREE.Vector3(), pq = new THREE.Quaternion(), dq = new THREE.Quaternion();
+const pools = new Map();
+const POOL_MAX = 18;
 
-// Source = one GLB prepared for cloning. The built-in zombie keeps its original bone-layered animation;
-// extra zombies from public/characters/manifest.json can bring their own walk / run / attack / death clips.
-function builtinSource(g) {
-  const src = rig(g, 3.2, BIPED, .3);
-  let mat; src.traverse(o => { if (o.isMesh) mat = o.material });
-  const senior = mat.clone(); senior.color.setHex(0xff7a6a);
-  return { src, clip: null, mat, senior, drop: 0, scale: 1, clips: null, weight: 2 };
-}
-function variantSource(g, cfg) {
-  const c = prepareCharacter(g, cfg);
-  const senior = c.material.clone(); senior.color.multiply(new THREE.Color(1, .55, .5));
-  return { src: c.scene, clip: c.clips.idle, mat: c.material, senior, drop: c.offsetY, scale: c.scale, clips: c.clips, weight: c.weight };
-}
-const ACTS = ['idle', 'walk', 'run', 'attack', 'death'];
-function makeSlot(S, i) {
-  const sc = SU.clone(S.src), root = new THREE.Group(), meshes = [], bones = {};
-  sc.scale.multiplyScalar(S.scale); sc.position.y += S.drop;
-  sc.traverse(o => {
-    if (o.isMesh) { o.frustumCulled = false; meshes.push(o) }
-    if (o.isBone) for (const n of BONES) if (new RegExp('mixamorig:?' + n + '(_Armature)?$').test(o.name)) bones[n] = o;
-  });
-  const mixer = new THREE.AnimationMixer(sc);
-  let acts = null;
-  if (S.clips && (S.clips.walk || S.clips.run || S.clips.attack || S.clips.death)) {
-    acts = {};
-    for (const k of ACTS) if (S.clips[k]) acts[k] = mixer.clipAction(S.clips[k]);
-    if (acts.death) { acts.death.setLoop(THREE.LoopOnce, 1); acts.death.clampWhenFinished = true }
-    (acts.idle || acts.walk || acts.run).play(); mixer.update(i * .37);
-  } else if (S.clip) { mixer.clipAction(S.clip).play(); mixer.update(i * .7) } // out of step with each other
-  const base = Object.values(bones).map(b => ({ b, q: b.quaternion.clone() }));
-  const blob = contactShadow(1.7, .34); root.add(sc); root.add(blob); root.rotation.order = 'YXZ'; root.visible = false; state.scene.add(root);
-  return { root, blob, meshes, bones, base, mixer, mat: S.mat, senior: S.senior, acts, cur: acts ? (acts.idle ? 'idle' : acts.walk ? 'walk' : 'run') : null, lx: 0, lz: 0 };
-}
-function buildSlots(sources) {
-  const pool = [];
-  for (const S of sources) for (let k = 0; k < Math.max(1, Math.round(S.weight)); k++) pool.push(S);
-  for (const m of state.zModels || []) state.scene.remove(m.root);
-  state.zModels = Array.from({ length: state.ZMAX }, (_, i) => makeSlot(pool[i % pool.length], i));
+export function loadZombie() { state.zModels = state.zModels || [] } // truthy: tells zombieAI the procedural rigs are ready
+export function hideZombies() { for (const p of pools.values()) { for (const r of p.list) r.holder.visible = false; p.n = 0 } }
+
+function acquire(kind) {
+  let p = pools.get(kind); if (!p) { p = { list: [], n: 0 }; pools.set(kind, p) }
+  if (p.n < p.list.length) return p.list[p.n++];
+  if (p.list.length >= POOL_MAX) return null;
+  const r = buildEnemy(kind), holder = new THREE.Group();
+  holder.add(r.root); holder.rotation.order = 'YXZ';
+  r.blob = contactShadow(1.7 * Math.max(.6, r.k / 1.85) * (r.type === 'slime' ? 1.1 : 1), .34); holder.add(r.blob);
+  r.holder = holder; state.scene.add(holder); p.list.push(r); p.n++;
+  return r;
 }
 
-export function loadZombie() {
-  const t = track('zombie', 595196);
-  const primary = new Promise(res => new GLTFLoader().load(ZOMBIE_URL, res, t.progress, e => { console.warn('Zombie model load failed, using built-in zombies', e); res(null) }));
-  const extras = loadManifest().then(list => Promise.all(list.filter(c => !c.role || c.role === 'zombie').map(c =>
-    loadModel(c.file).then(g => variantSource(g, c)).catch(e => { console.warn('Character ' + c.id + ' failed to load', e); return null }))));
-  Promise.all([primary, extras]).then(([g, vars]) => {
-    try {
-      const list = (g ? [builtinSource(g)] : []).concat(vars.filter(Boolean));
-      if (list.length) buildSlots(list);
-    } catch (e) { console.warn('Zombie setup failed', e) } finally { t.finish() }
-  });
-}
-export function hideZombies() { for (const m of state.zModels || []) m.root.visible = false }
-
-// rotate a bone about the zombie's left-right axis (negative = swing forward)
-function swing(m, name, angle) {
-  const b = m.bones[name];
-  if (!b) return;
-  axis.set(1, 0, 0).applyQuaternion(m.root.quaternion);
-  b.parent.getWorldQuaternion(pq);
-  axis.applyQuaternion(pq.invert());
-  b.quaternion.premultiply(dq.setFromAxisAngle(axis, angle));
-  b.updateMatrixWorld(true);
-}
-
-// animation state machine for characters that bring their own clips
-function fade(m, name) {
-  const next = m.acts[name] || m.acts.walk || m.acts.idle;
-  if (!next || m.cur === name) return;
-  const prev = m.acts[m.cur];
-  next.reset().fadeIn(name === 'death' ? .1 : .22).play();
-  if (prev && prev !== next) prev.fadeOut(name === 'death' ? .1 : .22);
-  m.cur = name;
-}
-function poseActs(z, m, dt, dead, chase) {
-  const moved = Math.hypot(z.x - m.lx, z.z - m.lz) / Math.max(dt, 1e-3); m.lx = z.x; m.lz = z.z;
-  m.root.position.set(z.x, 0, z.z); m.root.rotation.set(0, z.a, 0);
-  fade(m, dead ? 'death' : z.attack ? 'attack' : chase && moved > .5 ? (m.acts.run ? 'run' : 'walk') : moved > .25 ? 'walk' : 'idle');
-  m.mixer.update(dt);
-}
-
+// Optional hook for other systems (HUD, bosses) to find the rig drawn for a given enemy this frame.
 export function poseZombie(z, i, dt) {
-  const m = state.zModels[i];
-  if (z.state === 'gone' || z.kind === 'dog') return;
-  const dead = z.state === 'down', chase = z.state === 'chase', run = chase && !z.attack;
-  m.root.visible = true; m.blob.visible = !(dead && !m.acts); // the flat shadow would stand up with a falling body
-  m.root.position.set(z.x, dead ? Math.min(.3, z.down) : 0, z.z);
-  m.root.scale.setScalar(SIZE); // every zombie is player-sized
-  const mat = z.kind === 'senior' ? m.senior : m.mat;
-  for (const o of m.meshes) o.material = mat;
-  if (m.acts) return poseActs(z, m, dt, dead, chase);
-  if (dead) { m.root.rotation.set(-Math.min(1.55, z.down * 5), z.a, 0); return } // fall on its back
-
-  m.root.rotation.set(0, z.a, 0);
-  for (const a of m.base) a.b.quaternion.copy(a.q); // undo last frame's extra rotations
-  m.mixer.update(dt);
-  for (const a of m.base) a.q.copy(a.b.quaternion);
-  m.root.updateMatrixWorld(true);
-
-  const s = Math.sin(z.ph), amp = z.attack ? 0 : run ? .7 : .35;
-  const claw = z.attack ? Math.sin(Math.max(0, z.cool) * 9) * .7 : 0;
-  if (run) swing(m, 'Spine', .2);
-  swing(m, 'Head', Math.sin(z.ph * .7 + i) * .12);
-  for (const [side, d] of [['Left', 1], ['Right', -1]]) {
-    swing(m, side + 'UpLeg', -s * d * amp);
-    swing(m, side + 'Leg', Math.max(0, Math.cos(z.ph) * d) * amp * 1.2); // knee lifts on the forward step
-    swing(m, side + 'Arm', (chase ? -.6 : 0) + claw * d + s * d * amp * .3);
-  }
+  if (z.state === 'gone') return;
+  const r = acquire(z.kind); if (!r) return;
+  const dead = z.state === 'down';
+  r.holder.visible = true; r.blob.visible = !(dead && r.type === 'humanoid');
+  r.holder.position.set(z.x, (z.lift || 0) + heightAt(z.x, z.z), z.z); r.holder.rotation.y = z.a;
+  animateEnemy(r, z, dt);
 }

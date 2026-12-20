@@ -4,12 +4,13 @@ import { state } from './state.js';
 import { board, showMark } from './route.js';
 import { R, pick, rnd, canvasTex } from './utils.js';
 import { placeLoot } from './world.js';
+import { HILL_R0 } from './terrain.js';
 
 const K = 3, HALF = 9, CELL = 32;           // map units -> world units, road half width, lookup grid
 export const STOPS = [{ name: 'Ponsara', f: 0 }, { name: 'Nougai', f: .56 }, { name: 'Kherwa', f: .82 }];
 export const DEST = .995;
 export const H = { pts: [], len: 0, step: 3, at: 0 };   // at = truck's distance along the road
-const grid = new Map(), chunks = new Map();
+const grid = new Map(), chunks = new Map(), HOUSES = [];   // HOUSES: every roadside house, so hills are never built over one
 const key = (i, j) => i + ',' + j;
 
 export function point(s) {
@@ -43,7 +44,7 @@ function roadside() {
     if (gap(x, z) < clear) return;
     if (p[0] === 'e' && p.length === 2) {
       if (spots.some(m => Math.hypot(x - m.x, z - m.z) < 30) || placed.some(h => Math.hypot(x - h.x, z - h.z) < 14)) return;
-      placed.push({ x, z });
+      placed.push({ x, z }); HOUSES.push({ x, z });
     }
     const k = key(Math.floor(x / OC), Math.floor(z / OC));
     if (!chunks.has(k)) chunks.set(k, []);
@@ -80,13 +81,26 @@ export function chunkItems(i, j) {
       if (gap(x, z) >= clear && !items.some(h => h.p[0] === 'e' && h.p.length === 2 && Math.hypot(h.x - x, h.z - z) < 10)) items.push({ p, x, z, ry, sc, r });
     }
   };
+  // Climbable hills (shape + collision live in terrain.js). Kept off the road, the spawn point, houses and the guild plot.
+  const hills = (n, a, b) => {
+    const o0 = H.pts[0], clr = state.rpgClear || [];
+    for (let k = 0; k < n; k++) {
+      const x = x0 + R(0, OC), z = z0 + R(0, OC), sc = R(a, b), ry = R(0, 6.3), r = rnd(), reach = HILL_R0 * 1.3 * sc;
+      if (gap(x, z) < HILL_R0 * 1.1 * sc + 15) continue;
+      if (Math.hypot(x - o0.x, z - o0.z) < reach + 36) continue;
+      if (HOUSES.some(h => Math.hypot(h.x - x, h.z - z) < reach + 10)) continue;
+      if (clr.some(c => Math.hypot(c.x - x, c.z - z) < c.r + reach)) continue;
+      items.push({ p: 'mound', x, z, ry, sc, r });
+    }
+  };
   if (biome === 'mountain') {
     // Existing low-poly mound meshes create distant ridgelines at low render cost.
-    any(3, ['mound'], 1.45, 2.65, 38);
+    hills(4, 1.4, 2.6);
     any(8, ['rock', 'rock', 'rubble'], .8, 1.9, 20);
     any(9, ['pine', 'pine', 'dead'], .85, 1.45, 18);
     any(4, ['log', 'bush'], .8, 1.3, 14);
   } else if (biome === 'forest') {
+    if (rnd() < .45) hills(1, .9, 1.5);
     any(21, ['pine', 'pine', 'neem'], .75, 1.45, 21);
     any(7, ['rock'], .5, 1.5, 19);
     any(13, ['bush'], .7, 1.3, 12);
@@ -99,6 +113,7 @@ export function chunkItems(i, j) {
     any(4, ['rock', 'log'], .7, 1.2, 18);
     any(3, ['ruin'], .8, 1.05, 28);
   } else {
+    if (rnd() < .35) hills(1, .9, 1.4);
     any(5, ['neem', 'palm', 'mango'], .9, 1.2, 24);
     any(4, ['hay', 'cow', 'buffalo'], 1, 1, 22);
     any(5, ['fence'], 1, 1, 22);

@@ -4,6 +4,7 @@ import { state } from './state.js';
 import { openHit } from './physics.js';
 import { VEH_SCALE, CAR_K } from './models.js';
 import { fpsOn } from './fps.js';
+import { heightAt } from './terrain.js';
 
 export function nextView(){state.view=(state.view+1)%state.VIEWS.length;state.orbit=0;document.getElementById('view').textContent=state.VIEWS[state.view][0].toUpperCase()}
 export function moveCamera(dt){
@@ -23,17 +24,18 @@ export function moveCamera(dt){
  const f=vw()<vh()?82:62;if(state.camera.fov!==f){state.camera.fov=f;state.camera.updateProjectionMatrix()}}
 export function footCamera(dt){if(fpsOn()){ // true first-person CLOSE view; the separate viewmodel is the only visible weapon
  const p=state.man.position,pf=state.fpsPitch||0,yaw=state.man.rotation.y+state.orbit;
- const k=1-Math.exp(-12*dt),head=state.bones&&state.bones.Head;
+ const k=1-Math.exp(-12*dt),head=state.bones&&(state.bones.Eye||state.bones.Head);
  if(head){head.getWorldPosition(state.aim)}else state.aim.set(p.x,p.y+2.55,p.z);
  const fx=Math.sin(yaw),fz=Math.cos(yaw);
  const eye=new THREE.Vector3(state.aim.x+fx*.10,state.aim.y+.025,state.aim.z+fz*.10);
  const target=new THREE.Vector3(eye.x+fx*18,eye.y+Math.sin(pf)*18,eye.z+fz*18);
  state.camera.position.lerp(eye,k);state.aim.lerp(target,k);state.camera.lookAt(state.aim);
  if(state.camera.fov!==72){state.camera.fov=72;state.camera.updateProjectionMatrix()}return}
- const p=state.man.position,k=1-Math.exp(-7*dt),sn=Math.sin(state.orbit),cs=Math.cos(state.orbit),ty=1.55+p.y*.25,tx=p.x+cs*.8,tz=p.z-sn*.8;let d=8.5;
+ const p=state.man.position,k=1-Math.exp(-7*dt),sn=Math.sin(state.orbit),cs=Math.cos(state.orbit),gY=state.groundY||0,ty=1.55+gY+(p.y-gY)*.25,tx=p.x+cs*.8,tz=p.z-sn*.8;let d=8.5;
  const at=()=>[tx+sn*Math.cos(state.pitch)*d,tz+cs*Math.cos(state.pitch)*d];
  if(state.openOn)while(d>3&&openHit(...at(),.3))d-=.5; // do not let the camera enter walls or trunks
- const [x,z]=at();state.camera.position.lerp(new THREE.Vector3(x,ty+Math.sin(state.pitch)*d,z),k);state.aim.lerp(new THREE.Vector3(tx,ty,tz),k);state.camera.lookAt(state.aim);
+ const [x,z]=at(),camY=Math.max(ty+Math.sin(state.pitch)*d,state.openOn?heightAt(x,z)+1.2:0); // lifted over any rising ground behind the player
+ state.camera.position.lerp(new THREE.Vector3(x,camY,z),k);state.aim.lerp(new THREE.Vector3(tx,ty,tz),k);state.camera.lookAt(state.aim);
  if(state.camera.fov!==62){state.camera.fov=62;state.camera.updateProjectionMatrix()}}
 export const spin=(x,z)=>[x*Math.cos(state.yaw)+z*Math.sin(state.yaw),-x*Math.sin(state.yaw)+z*Math.cos(state.yaw)];
 export function openCamera(dt){const P=state.ride.position,driver=false;let [,c,l]=state.VIEWS[state.view];if(state.view===0&&!driver)c=state.ride===state.player&&state.CFG.veh==='army'?[0,9,19]:[0,6,13],l=[0,1.5,-8];
@@ -42,9 +44,9 @@ export function openCamera(dt){const P=state.ride.position,driver=false;let [,c,
  state.cab.visible=driver;state.player.visible=!driver;document.body.classList.toggle('cab',driver);
  const a=state.yaw+state.orbit,rot=(x,z)=>[x*Math.cos(a)+z*Math.sin(a),-x*Math.sin(a)+z*Math.cos(a)];
  const e=driver?spin(c[0],c[2]):rot(c[0],c[2]),t=driver?rot(l[0],l[2]):spin(l[0],l[2]);
- const to=new THREE.Vector3(P.x+e[0],c[1],P.z+e[1]);
+ const to=new THREE.Vector3(P.x+e[0],c[1]+P.y,P.z+e[1]);
  if(driver)state.camera.position.copy(to);else state.camera.position.lerp(to,1-Math.exp(-6*dt));
- state.aim.set(P.x+t[0],l[1],P.z+t[1]);state.camera.lookAt(state.aim);
+ state.aim.set(P.x+t[0],l[1]+P.y,P.z+t[1]);state.camera.lookAt(state.aim);
  const f=vw()<vh()?(driver?84:82):(driver?70:62);if(state.camera.fov!==f){state.camera.fov=f;state.camera.updateProjectionMatrix()}}
 
 export function bootViews() {

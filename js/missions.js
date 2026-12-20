@@ -33,14 +33,14 @@ const MISSIONS = [
     name: 'Zombie Village',
     tag: 'DEFEND THE ROAD',
     where: 'Village outskirts',
-    brief: 'The dead have blocked the highway. Put them down and clear the road out of the village.',
+    brief: 'The dead have blocked the highway. Put down 25 of them and clear the road out of the village.',
     hint: 'Shoot or knife the zombies. Kills with the truck also count.',
     reward: { coins: 120, xp: 80 },
     defaults: { kills: 0 },
-    quota: 15,
+    quota: 25,
     objective(p) {
-      const n = Math.min(15, p.kills | 0);
-      return { text: 'Clear the zombies on the road', done: n, total: 15 };
+      const n = Math.min(25, p.kills | 0);
+      return { text: 'Clear the zombies on the road', done: n, total: 25 };
     }
   },
   {
@@ -93,12 +93,12 @@ const MISSIONS = [
     name: 'Vehicle Racing',
     tag: 'GUILD CONTRACT',
     where: 'Highway time trial',
-    brief: 'Prove the road is safe again: drive through five checkpoints before the clock runs out.',
+    brief: 'Prove the road is safe again: drive through five checkpoints in 125 seconds.',
     hint: 'You must be in a vehicle. Checkpoints appear one after another.',
     reward: { coins: 150, xp: 120 },
     defaults: { gate: 0, time: 0, started: 0, total: 5 },
     quota: 5,
-    limit: 150,
+    limit: 125,
     objective(p) {
       const n = Math.min(5, p.gate | 0);
       const t = Math.max(0, Math.round((p.time | 0)));

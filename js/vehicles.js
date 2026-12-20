@@ -1,4 +1,5 @@
 import { vehicleModel, VEH_SCALE, CAR_SCALE, CAR_K } from './models.js';
+import { suspension } from './vehicles/ProceduralVehicle.js';
 import { pedals, tilt, levelOut, boardIn, boardOut } from './drive.js';
 import * as THREE from 'three';
 import { state } from './state.js';
@@ -12,6 +13,7 @@ import { blocked, nearRide, openHit } from './physics.js';
 import { canvasTex } from './utils.js';
 import { grime } from './weather.js';
 import { PB, PC, PS, mergeGeo } from './world.js';
+import { vehiclePose } from './terrain.js';
 
 // glossy car-paint style material (clear coat) used on the tanker
 const pbr=(color,rough,metal,cc=0,ccr=.1)=>new THREE.MeshPhysicalMaterial({color,roughness:rough,metalness:metal,clearcoat:cc,clearcoatRoughness:ccr});
@@ -145,7 +147,7 @@ export function driveCar(dt){const car=state.ride;if(!car)return;car.userData=ca
  const K=car===state.car?CAR_K:VEH_SCALE;
  if([3*K,0,-3*K].some(d=>blocked(nx+fx*d,nz+fz*d,1.4*K,car))){const hit=Math.hypot(state.vx,state.vz);if(hit>12)hurt(Math.round((hit-12)*2));state.yaw=old;state.vx*=-.2;state.vz*=-.2;vf*=-.2}
  else{car.position.x=nx;car.position.z=nz;state.okm+=Math.abs(vf)*dt/1000}
- car.rotation.y=Math.PI+state.yaw;tilt(car,vf,dt);for(const h of car.userData.front)h.rotation.y=-state.steer*.45;for(const w of car.userData.wheels)w.rotation.x+=vf*dt/.7;
+ car.rotation.y=Math.PI+state.yaw;const vp=vehiclePose(car.position.x,car.position.z,state.yaw,3*K);car.position.y=vp.y;tilt(car,vf,dt,vp.pitch);for(const h of car.userData.front)h.rotation.y=-state.steer*.45;for(const w of car.userData.wheels)w.rotation.x+=vf*dt/(w.userData.r||.7);suspension(car,vf,state.steer,rough,dt);
  state.speed=vf*3.6;$('speed').textContent=Math.round(Math.abs(state.speed));$('distance').textContent=state.okm.toFixed(2)}
 export function openSeat(){seatSwap();hudAmmo();state.firing=false}
 
@@ -202,5 +204,5 @@ state.lootCrate=new THREE.Group();
 state.car.scale.setScalar(CAR_SCALE);
 state.car.visible=false;
 state.scene.add(state.car);
-state.alt=new THREE.Group();vehicleModel(state.CFG.veh==='army'?'gmc':'army',state.alt);state.alt.userData={wheels:[],front:[]};state.alt.visible=false;state.scene.add(state.alt);
+state.alt=new THREE.Group();state.alt.userData={wheels:[],front:[]};vehicleModel(state.CFG.veh==='army'?'gmc':'army',state.alt);state.alt.visible=false;state.scene.add(state.alt);
 }

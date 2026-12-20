@@ -42,6 +42,7 @@ export function defaultSave() {
       rescue: { killed: [], gathered: false }
     },
     story: null,
+    extra: {},
     stats: { kills: 0, best: 0 }
   };
 }
@@ -108,6 +109,8 @@ function migrate(raw) {
   out.inv.med = !!inv.med;
   out.inv.cur = WEAPONS.includes(inv.cur) ? inv.cur : null;
   if (Array.isArray(inv.taken)) out.inv.taken = inv.taken.filter(v => typeof v === 'string').slice(0, 2500);
+
+  if (raw.extra && typeof raw.extra === 'object') { try { const t = JSON.stringify(raw.extra); if (t.length < 20000) out.extra = JSON.parse(t) } catch (e) { out.extra = {} } }
 
   const rw = raw.rewards && typeof raw.rewards === 'object' ? raw.rewards : {};
   out.rewards.coins = Math.max(0, Math.round(finite(rw.coins)));
@@ -213,6 +216,7 @@ function capture() {
     data.inv.cur = WEAPONS.includes(state.cur) ? state.cur : null;
     if (state.taken && typeof state.taken.forEach === 'function') data.inv.taken = [...state.taken].slice(0, 2500);
   }
+  if (state.saveHooks) { try { data.extra = Object.assign({}, data.extra, state.saveHooks.capture()) } catch (e) { /* keep previous extra */ } }
   data.rewards.coins = Math.max(0, Math.round(Number.isFinite(state.coins) ? state.coins : data.rewards.coins || 0));
   data.rewards.xp = Math.max(0, Math.round(Number.isFinite(state.xp) ? state.xp : data.rewards.xp || 0));
   data.stats.kills = Math.max(0, state.kills | 0);

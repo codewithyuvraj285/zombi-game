@@ -4,6 +4,8 @@ import { icon as uiIcon } from './icons.js';
 import { equip, startReload } from './combat.js';
 import { hudAmmo } from './hud.js';
 import { release } from './controls.js';
+import { ITEMS, RARITY, count, useItem, upgradeWeapon, upgradeLevel, upgradeCost, MAX_UPGRADE, scrapValue } from './survival.js';
+import { rankInfo } from './rank.js';
 import { missionRows, missionSummary, trackerInfo, MISSION_COUNT } from './missions.js';
 
 const $ = id => document.getElementById(id);
@@ -16,6 +18,7 @@ function items() {
   const l = [];
   for (const k of state.ORDER) if (state.inv[k]) l.push({ id: 'w:' + k, kind: 'weapon', k });
   for (const k of guns()) l.push({ id: 'a:' + k, kind: 'ammo', k });
+  for (const id in ITEMS) if (count(id) > 0) l.push({ id: 'i:' + id, kind: 'item', k: id });
   if (state.inv.med) l.unshift({ id: 'm:med', kind: 'med' });
   return l;
 }
@@ -30,7 +33,7 @@ function missions() {
     const pct = r.total ? Math.min(100, (r.done / r.total) * 100) : 0;
     return `<div class="mrow mr-${r.status}"><span>${String(r.id).padStart(2, '0')} ${r.name}<em>${stTag[r.status] || ''}</em></span><b>${r.status === 'active' ? r.done + '/' + r.total : ''}</b>${r.status === 'active' ? `<i><u style="width:${pct}%"></u></i>` : '<i></i>'}</div>`;
   }).join('');
-  return `<h3>MISSIONS</h3><div class="mhead"><small>LEVEL ${state.level || 1} · ${sum.completed}/${MISSION_COUNT} CLEARED</small><b>${t.name}</b><p class="mobj">${t.text}</p></div>`
+  return `<h3>MISSIONS</h3><div class="mhead"><small>LEVEL ${state.level || 1} · GUILD ${rankInfo().name.toUpperCase()} · ${sum.completed}/${MISSION_COUNT} CLEARED</small><b>${t.name}</b><p class="mobj">${t.text}</p></div>`
     + `<div class="mlist">${list}</div>`
     + `<div class="mstats"><div><small>COINS</small><b>${sum.coins}</b></div><div><small>XP</small><b>${sum.xp}</b></div><div><small>KILLS</small><b>${state.kills | 0}</b></div><div><small>HEALTH</small><b>${Math.ceil(state.hp)}</b></div></div>`;
 }
@@ -42,6 +45,13 @@ function body() {
 }
 const medIcon = '<svg viewBox="0 0 100 44"><rect x="28" y="8" width="44" height="30" rx="5" fill="#17a84b"/><path d="M46 14h8v5h6v8h-6v5h-8v-5h-6v-8h6z" fill="#fff"/></svg>';
 function detail(it) {
+  if (it && it.kind === 'item') { const d = ITEMS[it.k], r = RARITY[d.rarity], fx = [d.heal ? '+' + d.heal + ' HEALTH' : '', d.hunger ? '+' + d.hunger + ' HUNGER' : '', d.energy ? '+' + d.energy + ' ENERGY' : ''].filter(Boolean).join(' · ');
+    return `<div class="dname" style="color:${r.col}">${d.name} <em>${r.name}</em></div><p>${d.desc}${fx ? '<br>' + fx : ''}</p>` + (d.type === 'material' ? `<p>Scrap value in bag: ${scrapValue()}</p>` : `<div class="dbtn"><button data-act="use">USE (${d.type === 'food' ? 'V' : 'N'})</button></div>`) }
+  const base = detail0(it);
+  if (it && it.kind === 'weapon') { const lv = upgradeLevel(it.k); return base + `<p style="margin-top:8px">UPGRADE LV ${lv}/${MAX_UPGRADE} · +${lv * 12}% DMG</p><div class="dbtn"><button data-act="upgrade"${lv >= MAX_UPGRADE ? ' disabled' : ''}>UPGRADE · ${lv >= MAX_UPGRADE ? 'MAX' : upgradeCost(it.k) + ' SCRAP (HAVE ' + scrapValue() + ')'}</button></div>` }
+  return base;
+}
+function detail0(it) {
   if (it && it.kind === 'med') return '<div class="dname">GREEN MEDICINE</div><p>Recovered from the old garage. The guild clinic can use it.</p>';
   if (!it) return '<div class="dname">BACKPACK EMPTY</div><p>Search the houses for guns, a knife and ammo. Glowing beams mark loot.</p>';
   const w = state.WS[it.k], g = state.inv[it.k];
@@ -55,6 +65,7 @@ function render() {
   // PUBG style item list: one row per item (icon, name, count)
   const rows = list.length ? list.map(it => {
     const on = it.id === sel ? ' sel' : '', eq = it.kind === 'weapon' && state.cur === it.k ? ' eqd' : '';
+    if (it.kind === 'item') { const d = ITEMS[it.k], c = RARITY[d.rarity].col; return `<button class="irow${on}" data-id="${it.id}" style="border-left:4px solid ${c}"><svg viewBox="0 0 100 44"><rect x="30" y="8" width="40" height="28" rx="6" fill="${c}"/></svg><span style="color:${c}">${d.name}</span><b>${count(it.k)}</b></button>` }
     if (it.kind === 'med') return `<button class="irow${on}" data-id="${it.id}">${medIcon}<span>GREEN MEDICINE</span><b>1</b></button>`;
     if (it.kind === 'ammo') return `<button class="irow${on}" data-id="${it.id}">${ammoIcon}<span>${AMMO_NAME[it.k]}</span><b>${state.inv[it.k].res}</b></button>`;
     const w = state.WS[it.k];
@@ -93,6 +104,8 @@ export function bootInventory() {
     if (t.dataset.id) { sel = t.dataset.id; return render() }
     if (t.dataset.belt) { if (state.inv[t.dataset.belt]) { equip(t.dataset.belt); sel = 'w:' + t.dataset.belt; render() } return }
     if (t.dataset.act === 'equip') { const it = items().find(i => i.id === sel); if (it) equip(it.k); render() }
+    if (t.dataset.act === 'use') { const it = items().find(i => i.id === sel); if (it && it.kind === 'item') useItem(it.k); render() }
+    if (t.dataset.act === 'upgrade') { const it = items().find(i => i.id === sel); if (it && it.kind === 'weapon') upgradeWeapon(it.k); render() }
     if (t.dataset.act === 'reload') { startReload(); closeInv() }
     hudAmmo();
   });

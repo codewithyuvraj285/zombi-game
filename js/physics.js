@@ -1,11 +1,10 @@
 import { state } from './state.js';
 import { VEH_SCALE, CAR_K } from './models.js';
 
-export function houseHit(it,x,z,pad){const dx=x-it.x,dz=z-it.z,s=it.sc;if(dx*dx+dz*dz>(6.5*s+pad)**2)return false;const c=Math.cos(it.ry),n=Math.sin(it.ry),lx=(dx*c-dz*n)/s,lz=(dx*n+dz*c)/s,p=pad/s;
- for(const r of state.HW)if(lx>r[0]-p&&lx<r[1]+p&&lz>r[2]-p&&lz<r[3]+p)return true;return false}
-export function openHit(x,z,pad){if(state.inDungeon)return state.dungeonBlocked?state.dungeonBlocked(x,z,pad):false;for(const c of state.ochunks.values()){if(Math.abs(x-c.i*state.OC-32)>48||Math.abs(z-c.j*state.OC-32)>48)continue;
-  for(const it of c.items){if(it.p.length===2&&it.p[0]==='e'){if(houseHit(it,x,z,pad))return true;continue}const r=/^[hs]\d/.test(it.p)?3.4:state.SOLID[it.p];const inArmory=false;if(r&&!inArmory&&!(it.p==='rock'&&it.sc<.7)&&Math.hypot(x-it.x,z-it.z)<r*it.sc+pad)return true}}
- return false}
+export { houseHit, openHit, rayHit, rounded } from './solids.js';
+import { openHit } from './solids.js';
+// Move check that cannot tunnel: every 25 cm along the way must be free (used for zombies, knockback, charges).
+export function sweepOK(x0,z0,x1,z1,pad,self){const d=Math.hypot(x1-x0,z1-z0),n=Math.max(1,Math.ceil(d/.25));for(let k=1;k<=n;k++)if(blocked(x0+(x1-x0)*k/n,z0+(z1-z0)*k/n,pad,self))return false;return true}
 // The garage walls are solid while the level-start garage is active (so a vehicle can only leave through the shutter opening)
 function garageHit(x,z,pad){const g=state.garage,a=g.rotation.y,c=Math.cos(a),s=Math.sin(a),dx=x-g.position.x,dz=z-g.position.z,lx=dx*c-dz*s,lz=dx*s+dz*c;
  if(lz>-19.5-pad&&(lx<-19.5+pad||lx>19.5-pad))return true;      // side walls
@@ -26,7 +25,7 @@ state.HW=[[-2.5,-2.2,-3.2,3.2],[-2.5,2.5,-3.2,-2.9],[-2.5,2.5,2.9,3.2],[2.2,2.5,
 }
 
 export function bootOpenColliders() {
-state.SOLID={neem:.8,mango:.8,banyan:2,palm:.6,pine:.6,rock:1.1,temple:3,pond:7,wall:1.6,barrel:.8,pole:.3,hay:1.8,wreck:2.35,barrier:2.7,lamp:.35,power:.4,rubble:1.05,dead:.65,ruin:3.6};
+state.SOLID={neem:.8,mango:.8,banyan:2,palm:.6,pine:.6,rock:1.1,pond:7,barrel:.8,pole:.3,hay:1.8,lamp:.35,power:.4,rubble:1.05,dead:.65};
 }
 
 export function bootVehicleHulls() {

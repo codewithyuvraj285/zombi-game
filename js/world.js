@@ -1,6 +1,7 @@
 import * as THREE from 'three';
 import { state } from './state.js';
 import { R, canvasTex, pick, rnd } from './utils.js';
+import { hillMeshData } from './terrain.js';
 
 export const uvRect=i=>{const c=i%4,r=i/4|0,p=.004;return[c/4+p,1-(r+1)/4+p,c/4+.25-p,1-r/4-p]};
 export function paintGeo(geo,color,cell=0,faces){const g=geo.index?geo.toNonIndexed():geo,n=g.attributes.position.count,col=new Float32Array(n*3),uv=g.attributes.uv.array,c=new THREE.Color(color),w=new THREE.Color(0xffffff);
@@ -55,6 +56,13 @@ export function ehouse(name,cell,roof){const a=[],f=[],T=.3,WALL=0xe4d9c4;
  PB(a,1.7,.12,6.6,3.35,2.95,0,0x7c5a40,12,[2],-.2);for(const z of [-3,3])PB(a,.14,2.9,.14,4.05,1.45,z,0x5f4632);PB(a,1.6,.05,6.4,3.3,.02,0,0x9a8a74);
  PB(a,1.1,.08,1.7,-1.55,.82,-1.55,0x6b5038);for(const [x,z] of [[-2,-2.3],[-1.1,-2.3],[-2,-.8],[-1.1,-.8]])PB(a,.08,.8,.08,x,.41,z,0x5f4632);
  PB(a,1.9,.3,1.1,-1.3,.2,1.9,0x5a4a3a);PB(a,1.8,.14,1.0,-1.3,.42,1.9,0xbfae8c);PB(a,.5,.12,.8,-2,.55,1.9,0xe8e2d2);PB(a,.5,1.6,1,-2.15,.8,.2,0x5c4630);
+ // Part 3 detail (all inside the old footprint, so collision is unchanged): stone plinth, corner pillars, shutters, door step, rain pipe
+ {const PL=0x857a6a,PI=0xcbbfa6,SH=[0x3f5f4a,0x6a3b2e,0x2f4f6a][cell%3];
+  PB(a,.12,.4,6.54,-2.56,.2,0,PL);for(const z of [-3.26,3.26])PB(a,5.14,.4,.12,0,.2,z,PL);for(const [z0,z1] of [[-3.26,-1.05],[1.05,3.26]])PB(a,.12,.4,z1-z0,2.56,.2,(z0+z1)/2,PL);
+  for(const x of [-2.5,2.5])for(const z of [-3.2,3.2])PB(a,.28,3.5,.28,x,1.75,z,PI);
+  for(const z of [-2.05,2.05])for(const d of [-.92,.92])PB(a,.06,1.02,.34,2.6,1.5,z+d,SH);
+  PB(a,.55,.14,2.2,2.82,.07,0,0x8d8275);PB(a,.22,.16,2.3,2.6,2.5,0,PI);
+  PC(a,.07,.07,3.4,6,2.62,1.7,-3.15,0x6a6258)}
  proto(name,120,[[a,state.kitMat,true]],[[f,state.kitMat]])}
 export function placeLoot(ci,cj,items){let n=0;for(const it of items){if(!/^e\d$/.test(it.p))continue;const k=n++;
  let s=(Math.imul(ci,73856093)^Math.imul(cj,19349663)^Math.imul(k+1,83492791))>>>0;const r=()=>{s=(s+0x6D2B79F5)|0;let t=Math.imul(s^s>>>15,1|s);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296};
@@ -186,7 +194,9 @@ person('boy',0x2f6fb5,0x26304a);
  PC(ft,.2,.3,3,4,0,1.5,0,0x55402e);PC(ff,0,2.9,5.5,6,0,4.6,0,0x27452c);PC(ff,0,2,5,6,0,8.2,0,0x2e5233);
  proto('pine',180,[[t,state.kitMat,true],[f,state.leafMat,true]],[[ft,state.kitMat],[ff,state.kitMat]])}
 {const a=[];lump(a,1.4,.55,0x6d6a63,0x55682f,.7);proto('rock',90,[[a,state.kitMat,true]],null,{range:200})}
-{const a=[];lump(a,9,-1.6,0x56682f,0x667c34,.38);proto('mound',60,[[a,state.kitMat]])}
+// Hills: generated from the SAME formula the collision uses (terrain.js), so what you see is what you stand on.
+{const D=hillMeshData(),g=new THREE.BufferGeometry();g.setAttribute('position',new THREE.BufferAttribute(D.pos,3));g.setAttribute('normal',new THREE.BufferAttribute(D.nrm,3));g.setAttribute('uv',new THREE.BufferAttribute(D.uv,2));g.setAttribute('color',new THREE.BufferAttribute(D.col,3));
+ proto('mound',200,[[[g],state.kitMat]])}
 {const a=[];PC(a,.32,.38,4,8,0,.34,0,0x5e452f,0,Math.PI/2);for(const z of [-2.01,2.01])PC(a,.24,.24,.03,8,0,.34,z,0xc4a070,0,Math.PI/2);PC(a,.07,.11,.9,5,.3,.7,.6,0x5e452f,0,0,-.8);proto('log',50,[[a,state.kitMat,true]],null,{range:160})}
 {const a=[];for(const [x,z,c] of [[0,0,0x7a3b24],[.75,.2,0x2f4f5c]]){PC(a,.34,.34,1,10,x,.5,z,c);for(const y of [.25,.75])PC(a,.36,.36,.06,10,x,y,z,0x3a2a22)}proto('barrel',30,[[a,state.kitMat,true]],null,{range:130})}
 {const a=[];PB(a,.16,.9,.16,0,.45,0,0xe8e4d8);PB(a,.18,.18,.18,0,.86,0,0xc4241c);proto('post',90,[[a,state.kitMat]],null,{range:150})}
@@ -207,7 +217,7 @@ state.world=new THREE.Group();
 state.chunks=new Map();
 state.buildQueue=[];
 state.scene.add(state.world);
-for(const [name,p] of Object.entries(state.protos))for(const level of ['near','far'])if(p[level])p[level]=p[level].map(({geo,mat,solid})=>{const m=new THREE.InstancedMesh(geo,mat,p.cap);m.count=0;m.frustumCulled=false;m.castShadow=!!solid;m.receiveShadow=mat===state.kitMat;m.visible=false;state.world.add(m);return m});
+for(const [name,p] of Object.entries(state.protos))for(const level of ['near','far'])if(p[level])p[level]=p[level].map(({geo,mat,solid})=>{const m=new THREE.InstancedMesh(geo,mat,p.cap);m.count=0;m.instanceColor=new THREE.InstancedBufferAttribute(new Float32Array(p.cap*3).fill(1),3);m.frustumCulled=false;m.castShadow=!!solid;m.receiveShadow=mat===state.kitMat;m.visible=false;state.world.add(m);return m});
 state.dummy=new THREE.Object3D();
 state.stream={origin:0,at:-1e9,key:'',count:0};
 }

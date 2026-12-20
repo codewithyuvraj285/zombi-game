@@ -9,6 +9,8 @@ import {
   allMissions, acceptMission, failMission, completeMission, missionStatus, missionProgress,
   activeId, completedCount, missionSummary, MISSION_COUNT, onMission
 } from './missions.js';
+import { rankInfo } from './rank.js';
+import { bountyHtml, acceptContract, dropContract, claimContract } from './contracts.js';
 
 const AT = 262;          // distance along the highway
 const SIDE = 34;         // metres to the right of the road
@@ -182,11 +184,11 @@ function buildGuild() {
   G.yaw = spot.yaw;
 
   // Solid hall: the player can use the porch but not walk through the walls.
-  const blocker = (x, z) => {
+  const blocker = (x, z, pad = 0) => {
     const dx = x - G.pos.x, dz = z - G.pos.z;
     const c = Math.cos(-G.yaw), s = Math.sin(-G.yaw);
     const lx = dx * c - dz * s, lz = dx * s + dz * c;
-    return Math.abs(lx) < 9.4 && lz > -8.7 && lz < 4.5;
+    return Math.abs(lx) < 9.4 + pad && lz > -8.7 - pad && lz < 4.5 + pad;
   };
   state.rpgBlockers = state.rpgBlockers || [];
   state.rpgBlockers.push(blocker);
@@ -263,10 +265,10 @@ export function renderGuildUI() {
     <header class="ghead">
       <div class="gmark">⚔</div>
       <div class="gtitle"><b>ADVENTURER GUILD</b><small>Receptionist Mira · “Every legend starts with a small job.”</small></div>
-      <div class="gmini"><span>${sum.completed}/${MISSION_COUNT} CLEARED</span><b>${sum.coins} c</b><em>${sum.xp} xp</em></div>
+      <div class="gmini"><span>RANK ${rankInfo().name.toUpperCase()}${rankInfo().next ? ' · ' + rankInfo().pct + '% TO ' + rankInfo().next.toUpperCase() : ' · MAX'}</span><span>${sum.completed}/${MISSION_COUNT} CLEARED</span><b>${sum.coins} c</b><em>${sum.xp} xp</em></div>
       <button class="gclose" id="guildClose" aria-label="Close guild board">✕</button>
     </header>
-    <div class="guild-list">${list}</div>
+    <div class="guild-list">${list}${bountyHtml()}</div>
     <footer class="gfoot"><span>Choose any contract. Free roam is always available.</span><b>${sum.active ? 'ACTIVE · ' + esc(sum.active.name) : 'NO ACTIVE CONTRACT'}</b></footer>
   </div>`;
 }
@@ -317,6 +319,7 @@ export function bootGuild() {
     if (!b) return;
     if (b.id === 'guildClose') return closeGuildUI();
     if (b.dataset.act === 'board') { G.mode = 'board'; renderGuildUI(); return; }
+    if (b.dataset.bact) { const bid = +b.dataset.bid; if (b.dataset.bact === 'accept') acceptContract(bid); else if (b.dataset.bact === 'drop') dropContract(bid); else claimContract(bid); renderGuildUI(); return; }
     const id = +b.dataset.mid;
     if (!id) return;
     if (b.dataset.act === 'accept') {

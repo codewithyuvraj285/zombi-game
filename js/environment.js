@@ -6,7 +6,13 @@ import { openFx } from './openworld.js';
 import { route } from './route.js';
 import { canvasTex, still } from './utils.js';
 import { updateStream } from './world.js';
+import { mountainRange } from './scenery.js';
 
+// Big, slow colour patches on the ground (lush / dry / dark) so the land is not one repeating green carpet. World-space, so it never swims.
+export function landShade(m){m.onBeforeCompile=sh=>{
+ sh.vertexShader=sh.vertexShader.replace('#include <common>','#include <common>\nvarying vec2 vLand;').replace('#include <begin_vertex>','#include <begin_vertex>\nvLand=(modelMatrix*vec4(transformed,1.0)).xz;');
+ sh.fragmentShader=sh.fragmentShader.replace('#include <common>','#include <common>\nvarying vec2 vLand;').replace('#include <color_fragment>','#include <color_fragment>\n float ln=sin(vLand.x*.045)*sin(vLand.y*.038)+.5*sin(vLand.x*.11+vLand.y*.07)+.35*sin(vLand.y*.19-vLand.x*.13);\n diffuseColor.rgb*=vec3(1.0+.10*ln,1.0+.08*ln,1.0-.07*ln);\n float dry=smoothstep(.55,.95,sin(vLand.x*.021+1.7)*sin(vLand.y*.027)+.3*ln);\n diffuseColor.rgb=mix(diffuseColor.rgb,diffuseColor.rgb*vec3(1.25,1.0,.72),dry*.55);')};
+ m.customProgramCacheKey=()=>'land-p8p3'}
 export const mat=(color,rough=.7,metal=0)=>new THREE.MeshStandardMaterial({color,roughness:rough,metalness:metal});
 export const speck=(g,w,h,base,cols,n,s=2)=>{g.fillStyle=base;g.fillRect(0,0,w,h);for(let i=0;i<n;i++){g.fillStyle=cols[Math.random()*cols.length|0];g.fillRect(Math.random()*w,Math.random()*h,s,s+Math.random()*s)}};
 export const repeatTex=(t,x,y)=>{t.wrapS=t.wrapT=THREE.RepeatWrapping;t.repeat.set(x,y);t.anisotropy=8;return t};
@@ -31,7 +37,7 @@ export function setHome(h){for(const o of state.scene.children){if(o===state.pla
  if(h){if(!('v'in o.userData))o.userData.v=o.visible;o.visible=false}else if('v'in o.userData){o.visible=o.userData.v;delete o.userData.v}}
  if(h){state.garage.visible=true;state.garage.position.z=0;state.door.position.y=0}}
 export function applySky(){const d=state.CFG.sky==='day';
- state.scene.background.set(d?0xb4bec0:0x071038);state.scene.fog.color.set(d?0xb4bdbd:0x0a1230);state.scene.fog.density=state.Q.fog*(d?1.35:1.15);state.skyMat.color.set(d?0xffffff:0x141c3c);state.hillMats[0].color.set(d?0xa9bccb:0x131a3a);state.hillMats[1].color.set(d?0x7f9a93:0x0d1430);
+ state.scene.background.set(d?0xb4bec0:0x071038);state.scene.fog.color.set(d?0xb4bdbd:0x0a1230);state.scene.fog.density=state.Q.fog*(d?1.35:1.15);state.skyMat.color.set(d?0xffffff:0x141c3c);state.hillMats[0].color.set(d?0xa9bccb:0x131a3a);state.hillMats[1].color.set(d?0x7f9a93:0x0d1430);if(state.mtnMat)state.mtnMat.color.set(d?0xffffff:0x2c3772);
  state.scene.traverse(o=>{if(o.isHemisphereLight){o.color.set(d?0xc6d4e2:0x7e92ff);o.groundColor.set(d?0x5a4e38:0x0a0f24);o.intensity=d?.85:1.5}if(o.isDirectionalLight){o.color.set(d?0xffd2a0:0x9fb4ff);o.intensity=d?1.9:1.3}if(o.isPoints)o.material.visible=!d});
  state.grassMat.color.set(d?0xd6dcc0:0x2a3352);for(const o of state.groundStrips)o.material.color.set(d?0xffffff:0x39406a);state.mountainMat.color.set(d?0x7a93ad:0x151d48);state.warm.color.set(d?0xd8d2c4:0xffc77a);state.head.intensity=d?0:900;state.renderer.toneMappingExposure=d?.96:1.15;updateEnv(d)}
 
@@ -66,13 +72,11 @@ state.hillMats=[0xa9bccb,0x7f9a93].map(c=>still(new THREE.MeshBasicMaterial({col
  for(let i=0;i<n;i++){const a=-620+i*1240/n,b=a+1240/n;v.push(a,-5,z,b,-5,z,b,hs[i+1],z,a,-5,z,b,hs[i+1],z,a,hs[i],z)}
  const geo=new THREE.BufferGeometry();geo.setAttribute('position',new THREE.Float32BufferAttribute(v,3));const m=new THREE.Mesh(geo,state.hillMats[k]);m.renderOrder=-1;m.frustumCulled=false;state.hills.add(m)});
 state.scene.add(state.hills);
-// Layered 3D mountain silhouettes give the horizon real depth instead of a flat backdrop.
-const mountainLayer=(z,top,count,material,seed)=>{let P=[];let seed0=seed;const rand=()=>{seed0=(Math.imul(seed0,1664525)+1013904223)>>>0;return seed0/4294967296};
- for(let i=0;i<count;i++){const x=-600+rand()*1200,w=24+rand()*52,d=24+rand()*48,h=top*(.38+rand()*.62),peak=[x,h,z+(rand()-.5)*22],base=[ [x-w,-7,z-d],[x+w,-7,z-d],[x+w*.85,-7,z+d],[x-w*.85,-7,z+d] ];
- for(let j=0;j<4;j++){const a=base[j],b=base[(j+1)%4];P.push(...a,...b,...peak)}
- }
- const geo=new THREE.BufferGeometry();geo.setAttribute('position',new THREE.Float32BufferAttribute(P,3));geo.computeVertexNormals();const mesh=new THREE.Mesh(geo,material);mesh.frustumCulled=false;mesh.renderOrder=-1;state.hills.add(mesh)};
-mountainLayer(-455,76,26,state.hillMats[0],941);mountainLayer(-525,112,22,state.hillMats[1],1731);mountainLayer(-635,148,18,state.hillMats[0],2881);
+// Layered low-poly mountains (scenery.js): sub-peaks, tree-line / rock / snow colours and sun-side shading, ~4k triangles in total.
+state.mtnMat=still(new THREE.MeshBasicMaterial({vertexColors:true,fog:false,toneMapped:false}));
+for(const [z,top,n,seed,k] of [[-455,76,26,941,.9],[-525,112,22,1731,.82],[-635,148,18,2881,.74]]){const D=mountainRange(z,top,n,seed),g=new THREE.BufferGeometry();
+ for(let i=0;i<D.col.length;i++)D.col[i]*=k; // farther ranges are paler (atmospheric haze)
+ g.setAttribute('position',new THREE.BufferAttribute(D.pos,3));g.setAttribute('color',new THREE.BufferAttribute(D.col,3));const m=new THREE.Mesh(g,state.mtnMat);m.frustumCulled=false;m.renderOrder=-1;state.hills.add(m)}
 state.roadTex=repeatTex(canvasTex(512,512,g=>{speck(g,512,512,'#85868a',['#6c6d72','#9c9da0','#7b7c80','#aaa8a2','#5f6065'],18000);
  for(let i=0;i<7;i++){g.fillStyle='rgba(35,35,38,.22)';g.fillRect(rn(20,440),rn(0,440),rn(20,60),rn(14,50))}
  g.fillStyle='rgba(30,30,34,.14)';for(const x of [95,175,335,415])g.fillRect(x-22,0,44,512);
@@ -95,6 +99,7 @@ state.roadMat.roughness=.9;
 state.roadMat.metalness=0;
 state.roadMat.needsUpdate=true;
 state.grassMat.map=state.grassTex;state.roadMat.bumpMap=state.roadTex;state.roadMat.bumpScale=1.4;state.grassMat.bumpMap=state.grassTex;state.grassMat.bumpScale=1.1;
+landShade(state.grassMat);
 state.grassMat.needsUpdate=true;
 }
 
